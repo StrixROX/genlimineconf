@@ -43,6 +43,7 @@ local repository so `xbps-install` can see it:
 ```bash
 mkdir -p ~/myrepository
 cp void-packages/hostdir/binpkgs/genlimineconf-*.xbps ~/myrepository/
+cd ~/myrepository
 xbps-rindex -a ~/myrepository/genlimineconf-*.xbps
 sudo xbps-install --repository=~/myrepository -u genlimineconf
 ```
