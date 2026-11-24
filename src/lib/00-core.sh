@@ -17,23 +17,16 @@ get_limine_conf_path() {
 
   local efi_paths=(
     '/boot/efi/EFI/BOOT'
-    '/boot/efi/EFI/Limine'
+    '/boot/efi/EFI/limine'
     '/boot/EFI/BOOT'
-    '/boot/EFI/Limine'
+    '/boot/EFI/limine'
     '/efi/EFI/BOOT'
-    '/efi/EFI/Limine'
+    '/efi/EFI/limine'
     '/EFI/BOOT'
-    '/EFI/Limine'
+    '/EFI/limine'
   )
 
-  local search_paths
-
-  # Check if system is UEFI or BIOS
-  if [ -d /sys/firmware/efi ]; then
-    search_paths=("${efi_paths[@]}" "${universal_paths[@]}")
-  else
-    search_paths=("${universal_paths[@]}")
-  fi
+  local search_paths=("${efi_paths[@]}" "${universal_paths[@]}")
 
   local path
   for path in "${search_paths[@]}"; do
@@ -52,7 +45,11 @@ get_root_part_uuid() {
   # Get UUID of root partition, "/"
   #
 
-  local root_part_uuid="$(findmnt -n -o UUID /)"
+  local root_part_uuid="$(findmnt -n -o UUID / 2>/dev/null)"
+
+  if [ -z "$root_part_uuid" ]; then
+    root_part_uuid="$(cat /etc/fstab | grep -i "\s/\s" | awk '{ for (i=1; i<=NF; i++) if ($i ~ /^UUID=/) { sub(/^UUID=/, "", $i); print $i } }')"
+  fi
 
   echo "$root_part_uuid"
 }
