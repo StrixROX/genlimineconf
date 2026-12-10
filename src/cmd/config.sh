@@ -2,10 +2,11 @@
 set -euo pipefail
 
 cmd_update() {
-  local OPTIND=1 opt
-  while getopts ":h" opt; do
+  local OPTIND=1 opt dry_run=0
+  while getopts ":hn" opt; do
     case "$opt" in
       h) usage_update; return 0 ;;
+      n) dry_run=1 ;;
       \?|:) usage_update >&2; return 1 ;;
     esac
   done
@@ -13,7 +14,7 @@ cmd_update() {
 
   [[ $# -eq 0 ]] || { usage_update >&2; return 1; }
 
-  printf '[App::update]\n'
+  printf '[App::update]\n  dry_run: %d\n' "$dry_run"
 }
 
 cmd_show_options() {

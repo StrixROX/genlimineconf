@@ -29,6 +29,7 @@ Regenerate the Limine configuration from stored entries and config.
 
 OPTIONS:
   -h        Print this help message and exit
+  -n        Dry run; print intended changes without writing files
 EOF
 }
 
