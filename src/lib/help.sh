@@ -3,21 +3,24 @@ set -euo pipefail
 
 usage_main() {
   cat <<'EOF'
-Usage: genlimineconf SUBCOMMAND [OPTIONS] [ARGS...]
+Usage: genlimineconf [OPTIONS] SUBCOMMAND
 
-Subcommands:
-  update        Update Limine configuration
-  add-dir       Add a new directory
+Configuration manager for limine bootloader
+
+OPTIONS:
+  -h        Print this help message and exit
+
+SUBCOMMANDS:
+  update        Update limine configuration
+  add-dir       Add a new directory. If neither -P nor -p is passed, directory is added at root level
   remove-dir    Remove a directory
-  list-dir      List directories and entries
+  list-dir      List directory contents
   rename-dir    Rename a directory
-  add-entry     Add a new entry
-  remove-entry  Remove an entry
-  show-entry    Show an entry
+  add-entry     Add an entry. If neither -k, nor -P, nor -p is passed, entry is added at root level
+  remove-entry  Remove an entry. If neither -k, nor -P, nor -p is passed, entry is removed from root level
+  show-entry    Show entry info and content
   rename-entry  Rename an entry
-  show-options  Show Limine global options
-
-Run 'genlimineconf SUBCOMMAND -h' for subcommand help.
+  show-options  List global Limine options defined in /etc/genlimineconf/global_options.conf
 EOF
 }
 
@@ -25,11 +28,11 @@ usage_update() {
   cat <<'EOF'
 Usage: genlimineconf update [OPTIONS]
 
-Regenerate the Limine configuration from stored entries and config.
+Update limine configuration
 
 OPTIONS:
   -h        Print this help message and exit
-  -n        Dry run; print intended changes without writing files
+  -n        Print limine configuration to stdout instead of writing to limine.conf
 EOF
 }
 
@@ -37,53 +40,68 @@ usage_add_dir() {
   cat <<'EOF'
 Usage: genlimineconf add-dir [OPTIONS] [DIR_NAME]
 
-Add a new directory. If neither -P nor -p is passed, directory is added at root level.
+Add a new directory. If neither -P nor -p is passed, directory is added at root level
+
+POSITIONALS:
+  DIR_NAME  Name of the directory. Required unless -k is passed, in which case it defaults to NAME in /etc/os-release. Not created if a directory with the same name already exists in the target scope (parent or root)
 
 OPTIONS:
   -h        Print this help message and exit
-  -k        Mark directory as KERNEL_DIR
-  -P ID     Parent directory ID (cannot be used with -p)
-  -p NAME   Root-level parent directory name (cannot be used with -P)
+  -k        Mark directory as KERNEL_DIR. Lets you easily reference the directory in some commands
+  -P ID     Parent directory ID under which to add the directory (cannot be used with -p). If not found, directory is not added
+  -p NAME   Root-level parent directory name under which to add the directory (cannot be used with -P). If not found, directory is not added
 EOF
 }
 
 usage_remove_dir() {
   cat <<'EOF'
-Usage: genlimineconf remove-dir [OPTIONS] [DIR_NAME]
+Usage: genlimineconf remove-dir [OPTIONS] DIR
 
-Remove a directory by name or ID (-i).
+Remove a directory
+
+POSITIONALS:
+  DIR       Directory ID if -i is passed; otherwise directory name (at root level unless -P or -p is passed)
 
 OPTIONS:
   -h        Print this help message and exit
-  -i        Treat target argument as integer directory ID
-  -P ID     Parent directory ID (cannot be used with -p)
-  -p NAME   Root-level parent directory name (cannot be used with -P)
+  -P ID     Parent directory ID containing the directory to remove (cannot be used with -p). If not found, directory is not removed
+  -p NAME   Root-level parent directory name containing the directory to remove (cannot be used with -P). If not found, directory is not removed
+  -i        Treat DIR as directory ID instead of a directory name
 EOF
 }
 
 usage_list_dir() {
   cat <<'EOF'
-Usage: genlimineconf list-dir [OPTIONS] [DIR_NAME]
+Usage: genlimineconf list-dir [OPTIONS] DIR
 
-List directories and entries at root or under a target directory.
+List directory contents
+
+POSITIONALS:
+  DIR       Directory ID if -i is passed; otherwise directory name (at root level unless -P or -p is passed)
 
 OPTIONS:
   -h        Print this help message and exit
-  -i        Treat target argument as integer directory ID
+  -P ID     Parent directory ID containing the directory to list (cannot be used with -p). If not found, contents are not listed
+  -p NAME   Root-level parent directory name containing the directory to list (cannot be used with -P). If not found, contents are not listed
+  -i        Treat DIR as directory ID instead of a directory name
 EOF
 }
 
 usage_rename_dir() {
   cat <<'EOF'
-Usage: genlimineconf rename-dir [OPTIONS] [OLD_NAME] NEW_NAME
+Usage: genlimineconf rename-dir [OPTIONS] DIR NEW_NAME
 
-Rename an existing directory.
+Rename a directory
+
+POSITIONALS:
+  DIR       Directory ID if -i is passed; otherwise directory name (at root level unless -P or -p is passed)
+  NEW_NAME  New name for the directory
 
 OPTIONS:
   -h        Print this help message and exit
-  -i        Treat first argument as integer directory ID
-  -P ID     Parent directory ID (cannot be used with -p)
-  -p NAME   Root-level parent directory name (cannot be used with -P)
+  -P ID     Parent directory ID containing the directory to rename (cannot be used with -p). If not found, directory is not renamed
+  -p NAME   Root-level parent directory name containing the directory to rename (cannot be used with -P). If not found, directory is not renamed
+  -i        Treat DIR as directory ID instead of a directory name
 EOF
 }
 
@@ -91,58 +109,75 @@ usage_add_entry() {
   cat <<'EOF'
 Usage: genlimineconf add-entry [OPTIONS] ENTRY_NAME ENTRY_DATA
 
-Add a new entry with raw ENTRY_DATA lines.
+Add an entry. If neither -k, nor -P, nor -p is passed, entry is added at root level
+
+POSITIONALS:
+  ENTRY_NAME  Name of the entry to add
+  ENTRY_DATA  Newline-separated 'key: value' entry options as per Limine CONFIG.md (https://github.com/limine-bootloader/limine/blob/v12.x/CONFIG.md). Not validated by genlimineconf; must follow Limine locally assignable options rules
 
 OPTIONS:
   -h        Print this help message and exit
-  -k        Use KERNEL_DIR as parent (cannot be used with -P or -p)
-  -P ID     Parent directory ID (cannot be used with -p or -k)
-  -p NAME   Root-level parent directory name (cannot be used with -P or -k)
-  -t NUM    Set update timestamp (integer seconds)
+  -k        Add entry to the directory marked as KERNEL_DIR (cannot be used with -P or -p). If not found, entry is not added
+  -P ID     Parent directory ID under which to add the entry (cannot be used with -k or -p). If not found, entry is not added
+  -p NAME   Root-level parent directory name under which to add the entry (cannot be used with -k or -P). If not found, entry is not added
+  -t NUM    Unix epoch timestamp when the hook was invoked. If passed, overwrites or adds only if the entry was last modified with a timestamp less than TIME
 EOF
 }
 
 usage_remove_entry() {
   cat <<'EOF'
-Usage: genlimineconf remove-entry [OPTIONS] [ENTRY_NAME]
+Usage: genlimineconf remove-entry [OPTIONS] ENTRY
 
-Remove an entry by name or ID (-i).
+Remove an entry. If neither -k, nor -P, nor -p is passed, entry is removed from root level
+
+POSITIONALS:
+  ENTRY     Entry ID if -i is passed; otherwise entry name (at root level unless -k, -P, or -p is passed)
 
 OPTIONS:
   -h        Print this help message and exit
-  -i        Treat target argument as integer entry ID
-  -P ID     Parent directory ID (cannot be used with -p)
-  -p NAME   Root-level parent directory name (cannot be used with -P)
-  -t NUM    Set update timestamp (integer seconds)
+  -k        Remove entry from the directory marked as KERNEL_DIR (cannot be used with -P or -p). If not found, entry is not removed
+  -P ID     Parent directory ID containing the entry to remove (cannot be used with -k or -p). If not found, entry is not removed
+  -p NAME   Root-level parent directory name containing the entry to remove (cannot be used with -k or -P). If not found, entry is not removed
+  -t NUM    Unix epoch timestamp when the hook was invoked. If passed, removes only if the entry was last modified with a timestamp less than TIME
+  -i        Treat ENTRY as entry ID instead of an entry name
 EOF
 }
 
 usage_show_entry() {
   cat <<'EOF'
-Usage: genlimineconf show-entry [OPTIONS] [ENTRY_NAME]
+Usage: genlimineconf show-entry [OPTIONS] ENTRY
 
-Show an entry by name or ID (-i).
+Show entry info and content
+
+POSITIONALS:
+  ENTRY     Entry ID if -i is passed; otherwise entry name (at root level unless -k, -P, or -p is passed)
 
 OPTIONS:
   -h        Print this help message and exit
-  -i        Treat target argument as integer entry ID
-  -P ID     Parent directory ID (cannot be used with -p)
-  -p NAME   Root-level parent directory name (cannot be used with -P)
+  -k        List entry details from the directory marked as KERNEL_DIR (cannot be used with -P or -p)
+  -P ID     Parent directory ID containing the entry (cannot be used with -k or -p)
+  -p NAME   Root-level parent directory name containing the entry (cannot be used with -k or -p)
+  -i        Treat ENTRY as entry ID instead of an entry name
 EOF
 }
 
 usage_rename_entry() {
   cat <<'EOF'
-Usage: genlimineconf rename-entry [OPTIONS] [OLD_NAME] NEW_NAME
+Usage: genlimineconf rename-entry [OPTIONS] ENTRY NEW_NAME
 
-Rename an existing entry.
+Rename an entry
+
+POSITIONALS:
+  ENTRY     Entry ID if -i is passed; otherwise entry name (at root level unless -k, -P, or -p is passed)
+  NEW_NAME  New name for the entry
 
 OPTIONS:
   -h        Print this help message and exit
-  -i        Treat first argument as integer entry ID
-  -P ID     Parent directory ID (cannot be used with -p)
-  -p NAME   Root-level parent directory name (cannot be used with -P)
-  -t NUM    Set update timestamp (integer seconds)
+  -k        Look up entry inside the directory marked as KERNEL_DIR (cannot be used with -P or -p)
+  -P ID     Parent directory ID containing the entry to rename (cannot be used with -k or -p). If not found, entry is not renamed
+  -p NAME   Root-level parent directory name containing the entry to rename (cannot be used with -k or -p). If not found, entry is not renamed
+  -t NUM    Unix epoch timestamp when the hook was invoked. If passed, renames only if the entry was last modified with a timestamp less than TIME
+  -i        Treat ENTRY as entry ID instead of an entry name
 EOF
 }
 
@@ -150,7 +185,7 @@ usage_show_options() {
   cat <<'EOF'
 Usage: genlimineconf show-options [OPTIONS]
 
-Show Limine configuration options.
+List global Limine options defined in /etc/genlimineconf/global_options.conf
 
 OPTIONS:
   -h        Print this help message and exit

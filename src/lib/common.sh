@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-LOCK_FILE="@LOCK_FILE@"
+LOCK_FILE="${LOCK_FILE:-@LOCK_FILE@}"
 
 is_int() {
   [[ "${1:-}" =~ ^-?[0-9]+$ ]]

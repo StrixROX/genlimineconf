@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "@LIB_DIR@/common.sh"
-source "@LIB_DIR@/help.sh"
-source "@CMD_DIR@/dir.sh"
-source "@CMD_DIR@/entry.sh"
-source "@CMD_DIR@/config.sh"
+LIB_DIR="${LIB_DIR:-@LIB_DIR@}"
+CLI_DIR="${CLI_DIR:-@CLI_DIR@}"
+
+source "$LIB_DIR/common.sh"
+source "$LIB_DIR/help.sh"
+source "$CLI_DIR/dir.sh"
+source "$CLI_DIR/entry.sh"
+source "$CLI_DIR/config.sh"
 
 main() {
   local cmd="${1:-}"
@@ -16,16 +19,16 @@ main() {
   shift
 
   case "$cmd" in
-    update)       with_lock -x cmd_update "$@" ;;
-    add-dir)      with_lock -x cmd_add_dir "$@" ;;
-    remove-dir)   with_lock -x cmd_remove_dir "$@" ;;
-    list-dir)     with_lock -s cmd_list_dir "$@" ;;
-    rename-dir)   with_lock -x cmd_rename_dir "$@" ;;
-    add-entry)    with_lock -x cmd_add_entry "$@" ;;
-    remove-entry) with_lock -x cmd_remove_entry "$@" ;;
-    show-entry)   with_lock -s cmd_show_entry "$@" ;;
-    rename-entry) with_lock -x cmd_rename_entry "$@" ;;
-    show-options) with_lock -s cmd_show_options "$@" ;;
+    update)       with_lock -x cli_update "$@" ;;
+    add-dir)      with_lock -x cli_add_dir "$@" ;;
+    remove-dir)   with_lock -x cli_remove_dir "$@" ;;
+    list-dir)     with_lock -s cli_list_dir "$@" ;;
+    rename-dir)   with_lock -x cli_rename_dir "$@" ;;
+    add-entry)    with_lock -x cli_add_entry "$@" ;;
+    remove-entry) with_lock -x cli_remove_entry "$@" ;;
+    show-entry)   with_lock -s cli_show_entry "$@" ;;
+    rename-entry) with_lock -x cli_rename_entry "$@" ;;
+    show-options) with_lock -s cli_show_options "$@" ;;
     *)
       echo "Unknown cmd: $cmd" >&2
       usage_main >&2

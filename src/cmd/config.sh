@@ -1,32 +1,19 @@
 #!/usr/bin/env bash
-set -euo pipefail
 
-cmd_update() {
-  local OPTIND=1 opt dry_run=0
-  while getopts ":hn" opt; do
-    case "$opt" in
-      h) usage_update; return 0 ;;
-      n) dry_run=1 ;;
-      \?|:) usage_update >&2; return 1 ;;
-    esac
-  done
-  shift $((OPTIND - 1))
+CONF_DIR="${CONF_DIR:-@CONF_DIR@}"
 
-  [[ $# -eq 0 ]] || { usage_update >&2; return 1; }
+get_global_options() {
+  local conf_file="$CONF_DIR/global-options.conf"
 
-  printf '[App::update]\n  dry_run: %d\n' "$dry_run"
-}
+  if [[ ! -e "$conf_file" ]]; then
+    printf 'Error: global options file does not exist: %s\n' "$conf_file" >&2
+    return 1
+  fi
 
-cmd_show_options() {
-  local OPTIND=1 opt
-  while getopts ":h" opt; do
-    case "$opt" in
-      h) usage_show_options; return 0 ;;
-      \?|:) usage_show_options >&2; return 1 ;;
-    esac
-  done
-  shift $((OPTIND - 1))
+  if [[ ! -r "$conf_file" ]]; then
+    printf 'Error: global options file is not readable: %s\n' "$conf_file" >&2
+    return 1
+  fi
 
-  [[ $# -eq 0 ]] || { usage_show_options >&2; return 1; }
-  printf '[App::show_options]\n'
+  cat -- "$conf_file"
 }
