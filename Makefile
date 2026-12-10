@@ -67,4 +67,4 @@ uninstall:
 	rm -fv "$(DESTDIR)$(BIN_DIR)/genlimineconf"
 	rm -rfv "$(DESTDIR)$(CMD_DIR)"
 	rm -rfv "$(DESTDIR)$(LIB_DIR)"
-	rmdir --ignore-fail-on-non-empty "$(DESTDIR)$(ENTRIES_DIR)" 2>/dev/null || true
+	rm -rfv "$(DESTDIR)$(ENTRIES_DIR)"

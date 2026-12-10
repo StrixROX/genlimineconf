@@ -25,11 +25,10 @@ usage_update() {
   cat <<'EOF'
 Usage: genlimineconf update [OPTIONS]
 
-Update Limine configuration.
+Regenerate the Limine configuration from stored entries and config.
 
 OPTIONS:
   -h        Print this help message and exit
-  -t NUM    Set update timestamp (integer seconds)
 EOF
 }
 
