@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 CONF_DIR="${CONF_DIR:-@CONF_DIR@}"
+
+update_config() {
+  local dry_run="$1"
+
+  printf '[App::update]\n  dry_run: %d\n' "$dry_run"
+}
 
 get_global_options() {
   local conf_file="$CONF_DIR/global-options.conf"

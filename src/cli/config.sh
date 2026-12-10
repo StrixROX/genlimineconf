@@ -18,7 +18,7 @@ cli_update() {
 
   [[ $# -eq 0 ]] || { usage_update >&2; return 1; }
 
-  printf '[App::update]\n  dry_run: %d\n' "$dry_run"
+  update_config "$dry_run"
 }
 
 cli_show_options() {

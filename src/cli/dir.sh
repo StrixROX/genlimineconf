@@ -34,8 +34,7 @@ cli_add_dir() {
   fi
   [[ -n "$dir_name" ]] || { usage_add_dir >&2; return 1; }
 
-  printf '[App::add_dir]\n  is_kernel_dir: %d\n  parent_id: %s\n  parent_name: %s\n  name: "%s"\n' \
-    "$is_kernel" "${parent_id:-<none>}" "${parent_name:-<none>}" "$dir_name"
+  add_dir "$is_kernel" "$parent_id" "$parent_name" "$dir_name"
 }
 
 cli_remove_dir() {
@@ -68,8 +67,7 @@ cli_remove_dir() {
   fi
   [[ -n "$target" ]] || { usage_remove_dir >&2; return 1; }
 
-  printf '[App::remove_dir]\n  is_id: %d\n  parent_id: %s\n  parent_name: %s\n  target: "%s"\n' \
-    "$is_id" "${parent_id:-<none>}" "${parent_name:-<none>}" "$target"
+  remove_dir "$is_id" "$parent_id" "$parent_name" "$target"
 }
 
 cli_list_dir() {
@@ -102,8 +100,7 @@ cli_list_dir() {
   fi
   [[ -n "$target" ]] || { usage_list_dir >&2; return 1; }
 
-  printf '[App::list_dir]\n  is_id: %d\n  parent_id: %s\n  parent_name: %s\n  target: "%s"\n' \
-    "$is_id" "${parent_id:-<none>}" "${parent_name:-<none>}" "$target"
+  list_dir "$is_id" "$parent_id" "$parent_name" "$target"
 }
 
 cli_rename_dir() {
@@ -137,6 +134,5 @@ cli_rename_dir() {
   fi
   [[ -n "$new_name" ]] || { usage_rename_dir >&2; return 1; }
 
-  printf '[App::rename_dir]\n  is_id: %d\n  parent_id: %s\n  parent_name: %s\n  old: "%s"\n  new: "%s"\n' \
-    "$is_id" "${parent_id:-<none>}" "${parent_name:-<none>}" "$old_target" "$new_name"
+  rename_dir "$is_id" "$parent_id" "$parent_name" "$old_target" "$new_name"
 }
