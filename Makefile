@@ -1,58 +1,46 @@
-# --- build-time configuration, override with: make VAR=value ---
-PREFIX          ?= /usr
-BINDIR          ?= $(PREFIX)/bin
-CMDDIR          ?= $(PREFIX)/libexec/genlimineconf
-LIBDIR          ?= $(CMDDIR)/lib
-KERNELHOOKDIR   ?= /etc/kernel.d
-CONFDIR         ?= /etc/genlimineconf/limine.conf.d
-ENTRIESDIR      ?= /var/lib/genlimineconf
-ENTRIESDIR_TMP  ?= /tmp/genlimineconf-XXXXXX
-KERNEL_NAME     ?= linux
-KERNEL_PATH     ?=
+BIN_DIR         ?= /usr/local/bin
+LIB_DIR         ?= /usr/libexec/genlimineconf/lib
+CMD_DIR         ?= /usr/libexec/genlimineconf/cmd
+CONF_DIR        ?= /etc/genlimineconf
+ENTRIES_DIR     ?= /var/lib/genlimineconf
+LOCK_FILE       ?= /run/lock/genlimineconf.lock
 
 DESTDIR         ?=
 
 -include config.mk
 
-SUBST = sed -e 's|@LIBDIR_PATH@|$(LIBDIR)|g' \
-            -e 's|@CMDDIR_PATH@|$(CMDDIR)|g' \
-            -e 's|@BINDIR@|$(BINDIR)|g' \
-            -e 's|@KERNEL_NAME@|$(KERNEL_NAME)|g' \
-            -e 's|@KERNEL_PATH@|$(KERNEL_PATH)|g' \
-            -e 's|@CONFDIR@|$(CONFDIR)|g' \
-            -e 's|@ENTRIESDIR@|$(ENTRIESDIR)|g' \
-            -e 's|@ENTRIESDIR_TMP@|$(ENTRIESDIR_TMP)|g'
+SUBST = sed -e 's|@LIB_DIR@|$(LIB_DIR)|g' \
+            -e 's|@CMD_DIR@|$(CMD_DIR)|g' \
+            -e 's|@LOCK_FILE@|$(LOCK_FILE)|g' \
+            -e 's|@ENTRIES_DIR@|$(ENTRIES_DIR)|g' \
+            -e 's|@BIN_DIR@|$(BIN_DIR)|g' \
+            -e 's|@CONF_DIR@|$(CONF_DIR)|g'
 
 LIB_SRC := $(wildcard src/lib/*.sh)
-LIB_OUT := $(patsubst src/lib/%,dist$(LIBDIR)/%,$(LIB_SRC))
+LIB_OUT := $(patsubst src/lib/%,dist$(LIB_DIR)/%,$(LIB_SRC))
 
 CMD_SRC := $(wildcard src/cmd/*.sh)
-CMD_OUT := $(patsubst src/cmd/%,dist$(CMDDIR)/%,$(CMD_SRC))
+CMD_OUT := $(patsubst src/cmd/%,dist$(CMD_DIR)/%,$(CMD_SRC))
 
-ENTRIES_OUT := dist$(ENTRIESDIR)
-
-MAIN_OUT := dist$(BINDIR)/genlimineconf
-
-HOOK_INSTALL_OUT := dist$(KERNELHOOKDIR)/post-install/100-genlimineconf
-HOOK_REMOVE_OUT  := dist$(KERNELHOOKDIR)/post-remove/100-genlimineconf
-
-STATIC_OUT := dist$(CONFDIR)/options.conf
+ENTRIES_OUT := dist$(ENTRIES_DIR)
+MAIN_OUT    := dist$(BIN_DIR)/genlimineconf
+CONF_OUT    := dist$(CONF_DIR)/global_options.conf
 
 .PHONY: all clean install uninstall
 
-all: $(MAIN_OUT) $(LIB_OUT) $(CMD_OUT) $(HOOK_INSTALL_OUT) $(HOOK_REMOVE_OUT) $(STATIC_OUT) $(ENTRIES_OUT)
+all: $(MAIN_OUT) $(LIB_OUT) $(CMD_OUT) $(CONF_OUT) $(ENTRIES_OUT)
 
 $(MAIN_OUT): src/main.sh
 	@mkdir -p $(dir $@)
 	$(SUBST) $< > $@
 	chmod 755 $@
 
-dist$(LIBDIR)/%.sh: src/lib/%.sh
+dist$(LIB_DIR)/%.sh: src/lib/%.sh
 	@mkdir -p $(dir $@)
 	$(SUBST) $< > $@
 	chmod 644 $@
 
-dist$(CMDDIR)/%.sh: src/cmd/%.sh
+dist$(CMD_DIR)/%.sh: src/cmd/%.sh
 	@mkdir -p $(dir $@)
 	$(SUBST) $< > $@
 	chmod 644 $@
@@ -60,37 +48,23 @@ dist$(CMDDIR)/%.sh: src/cmd/%.sh
 $(ENTRIES_OUT):
 	install -d $@
 
-$(HOOK_INSTALL_OUT): src/hooks/xbps/kernel/post_install.sh
+$(CONF_OUT): static/global_options.conf.default
 	@mkdir -p $(dir $@)
 	$(SUBST) $< > $@
-	chmod 755 $@
-
-$(HOOK_REMOVE_OUT): src/hooks/xbps/kernel/post_remove.sh
-	@mkdir -p $(dir $@)
-	$(SUBST) $< > $@
-	chmod 755 $@
-
-$(STATIC_OUT): static/default_limine_user_options.conf
-	@mkdir -p $(dir $@)
-	cp $< $@
 	chmod 644 $@
 
 clean:
 	rm -rf dist
 
 install: all
-	if [ ! -d "$(DESTDIR)$(CONFDIR)" ]; then \
-		cp -r dist/. "$(DESTDIR)/"; \
-	else \
-		mv "$(DESTDIR)$(CONFDIR)" "$(DESTDIR)$(CONFDIR).bak"; \
-		cp -r dist/. "$(DESTDIR)/"; \
-		rm -rf "$(DESTDIR)$(CONFDIR)"; \
-		mv "$(DESTDIR)$(CONFDIR).bak" "$(DESTDIR)$(CONFDIR)"; \
+	@if [ -d "$(DESTDIR)$(CONF_DIR)" ] && [ -n "$$(ls -A "$(DESTDIR)$(CONF_DIR)" 2>/dev/null)" ]; then \
+		rm -f "$(CONF_OUT)"; \
+		rmdir --ignore-fail-on-non-empty "dist$(CONF_DIR)" 2>/dev/null || true; \
 	fi
+	cp -rn dist/. "$(DESTDIR)/"
 
 uninstall:
-	rm -fv "$(DESTDIR)$(BINDIR)/genlimineconf"
-	rm -rfv "$(DESTDIR)$(LIBDIR)"
-	rm -rfv "$(DESTDIR)$(CMDDIR)"
-	rm -fv "$(DESTDIR)$(KERNELHOOKDIR)/post-install/100-genlimineconf"
-	rm -fv "$(DESTDIR)$(KERNELHOOKDIR)/post-remove/100-genlimineconf"
+	rm -fv "$(DESTDIR)$(BIN_DIR)/genlimineconf"
+	rm -rfv "$(DESTDIR)$(CMD_DIR)"
+	rm -rfv "$(DESTDIR)$(LIB_DIR)"
+	rmdir --ignore-fail-on-non-empty "$(DESTDIR)$(ENTRIES_DIR)" 2>/dev/null || true
