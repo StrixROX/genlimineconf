@@ -99,7 +99,7 @@ get_id() {
     is_dir="1"
   fi
 
-  local target_id="?"
+  local target_id=""
   if [[ "$is_dir" -eq 1 ]]; then
     local id_file
     id_file="$(find "$target" -type f -name ".id_*" -print -quit)"
@@ -112,5 +112,5 @@ get_id() {
     fi
   fi
 
-  printf '%s\n' "$target_id"
+  printf '%d\n' "$target_id"
 }

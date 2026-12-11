@@ -6,10 +6,16 @@ CONF_DIR="${CONF_DIR:-@CONF_DIR@}"
 update_config() {
   local dry_run="$1"
 
-  printf '[App::update]\n  dry_run: %d\n' "$dry_run"
+  [[ -n "$DEBUG" ]] && {
+    printf '[cmd::update_config]\n  dry_run: %d\n' "$dry_run"
+  }
 }
 
-get_global_options() {
+show_options() {
+  [[ -n "$DEBUG" ]] && {
+    printf '[cmd::show_options]\n'
+  }
+
   local conf_file="$CONF_DIR/global-options.conf"
 
   if [[ ! -e "$conf_file" ]]; then

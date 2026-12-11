@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+DEBUG="${DEBUG:-}"
+
 LIB_DIR="${LIB_DIR:-@LIB_DIR@}"
 CLI_DIR="${CLI_DIR:-@CLI_DIR@}"
 

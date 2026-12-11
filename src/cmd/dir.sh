@@ -7,8 +7,10 @@ add_dir() {
   local parent_name="$3"
   local dir_name="$4"
 
-  printf '[App::add_dir]\n  is_kernel_dir: %d\n  parent_id: %s\n  parent_name: %s\n  name: "%s"\n' \
+  [[ -n "$DEBUG" ]] && {
+    printf '[cmd::add_dir]\n  is_kernel_dir: %d\n  parent_id: %s\n  parent_name: %s\n  name: "%s"\n' \
     "$is_kernel" "${parent_id:-<none>}" "${parent_name:-<none>}" "$dir_name"
+  }
 
   local parent_dir
   local new_dir
@@ -49,8 +51,10 @@ remove_dir() {
   local parent_name="$3"
   local target="$4"
 
-  printf '[App::remove_dir]\n  is_id: %d\n  parent_id: %s\n  parent_name: %s\n  target: "%s"\n' \
-    "$is_id" "${parent_id:-<none>}" "${parent_name:-<none>}" "$target"
+  [[ -n "$DEBUG" ]] && {
+    printf '[cmd::remove_dir]\n  is_id: %d\n  parent_id: %s\n  parent_name: %s\n  target: "%s"\n' \
+      "$is_id" "${parent_id:-<none>}" "${parent_name:-<none>}" "$target"
+  }
 
   local parent_dir
   local target_dir
@@ -75,8 +79,10 @@ list_dir() {
   local parent_name="$3"
   local target="$4"
 
-  printf '[App::list_dir]\n  is_id: %d\n  parent_id: %s\n  parent_name: %s\n  target: "%s"\n' \
-    "$is_id" "${parent_id:-<none>}" "${parent_name:-<none>}" "$target"
+  [[ -n "$DEBUG" ]] && {
+    printf '[cmd::list_dir]\n  is_id: %d\n  parent_id: %s\n  parent_name: %s\n  target: "%s"\n' \
+      "$is_id" "${parent_id:-<none>}" "${parent_name:-<none>}" "$target"
+  }
 
   local parent_dir
   local target_dir
@@ -94,13 +100,13 @@ list_dir() {
 
   local dir_id
 
-  dir_id="$(get_id "$target_dir")"
-  printf '%s/  (id: %s)\n' "$(basename $target_dir)" "$dir_id"
-  #ls -p -- "$target_dir" | sed 's/^/  /'
+  dir_id="$(get_id "$target_dir" 2>/dev/null)"
+  printf '%s:\t%s/\n' "${dir_id:-?}" "$(basename $target_dir)"
+  # ls -p -- "$target_dir" | sed 's/^/  /'
 
   while IFS= read -r entry; do
-    dir_id="$(get_id "$target_dir/$entry")"
-    printf '  %s  (id: %s)\n' "$entry" "$dir_id"
+    dir_id="$(get_id "$target_dir/$entry" 2>/dev/null)"
+    printf '%s:\t  %s\n' "${dir_id:-?}" "$entry"
   done < <(ls -p -- "$target_dir")
 }
 
@@ -111,8 +117,10 @@ rename_dir() {
   local old_target="$4"
   local new_name="$5"
 
-  printf '[App::rename_dir]\n  is_id: %d\n  parent_id: %s\n  parent_name: %s\n  old: "%s"\n  new: "%s"\n' \
-    "$is_id" "${parent_id:-<none>}" "${parent_name:-<none>}" "$old_target" "$new_name"
+  [[ -n "$DEBUG" ]] && {
+    printf '[cmd::rename_dir]\n  is_id: %d\n  parent_id: %s\n  parent_name: %s\n  old: "%s"\n  new: "%s"\n' \
+      "$is_id" "${parent_id:-<none>}" "${parent_name:-<none>}" "$old_target" "$new_name"
+  }
 
   local parent_dir
   local target_dir

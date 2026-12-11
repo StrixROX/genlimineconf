@@ -33,5 +33,5 @@ cli_show_options() {
 
   [[ $# -eq 0 ]] || { usage_show_options >&2; return 1; }
 
-  get_global_options
+  show_options
 }
