@@ -21,15 +21,17 @@ add_entry() {
   parent_dir="$(get_dir "$is_kernel" "$parent_id" "$parent_name" "")"
   [[ "$?" -eq 0 ]] || return 1
 
-  new_entry="$parent_dir/$entry_name"
-  if [[ -f "$new_entry" ]]; then
-    printf 'Error: entry %s already exists' "$target" >&2
+  if get_entry "" "$entry_name" "$parent_dir" 2>/dev/null; then
+    printf 'Error: entry %s already exists' "$entry_name" >&2
     return 1
   fi
 
   new_id="$(get_new_id)"
+  new_entry="${parent_dir}/${new_id}#${entry_name}"
+
   touch -- "$new_entry"
-  printf '# {}\n{}' "$new_id" "$entry_data" > "$new_entry"
+  printf '%s' "$entry_data" > "$new_entry"
+
   update_max_id "$new_id"
 }
 
@@ -88,12 +90,18 @@ show_entry() {
 
   [[ "$?" -eq 0 ]] || return 1
 
+  local base_name
   local entry_id
+  local entry_name
+  local parent_id
 
-  entry_id="$(get_id $target_entry 2>/dev/null)"
-  printf '%s:\t%s/\n' "${entry_id:-?}" "$(basename $target_entry)"
+  base_name="$(basename -- "$target_entry")"
+  entry_id="$(get_id "$target_entry" || true)"
+  entry_name="${base_name#*\#}"
+  parent_id="$(get_id "$(dirname -- "$target_entry")" || true)"
+  printf '%s [id: %s] [parent_id: %s]\n\n' "$entry_name" "${entry_id:-?}" "${parent_id:-?}"
 
-  tail -n +2 "$target_entry"
+  cat -- "$target_entry"
 }
 
 rename_entry() {
@@ -118,13 +126,13 @@ rename_entry() {
   [[ "$?" -eq 0 ]] || return 1
 
   if [[ "$is_id" -eq 1 ]]; then
-    target_entry="$(get_entry "$target" "" "$parent_dir")"
+    target_entry="$(get_entry "$old_target" "" "$parent_dir")"
   else
-    target_entry="$(get_entry "" "$target" "$parent_dir")"
+    target_entry="$(get_entry "" "$old_target" "$parent_dir")"
   fi
   [[ "$?" -eq 0 ]] || return 1
 
-  new_entry="$parent_dir/$new_name"
+  new_entry="${target_entry%#*}#${new_name}"
 
   if [[ -f "$new_entry" ]]; then
     printf 'Error: entry %s already exists' "$new_name"

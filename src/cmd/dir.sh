@@ -98,15 +98,17 @@ list_dir() {
 
   [[ "$?" -eq 0 ]] || return 1
 
-  local dir_id
+  local id
 
-  dir_id="$(get_id "$target_dir" 2>/dev/null)"
-  printf '%s:\t%s/\n' "${dir_id:-?}" "$(basename $target_dir)"
-  # ls -p -- "$target_dir" | sed 's/^/  /'
+  id="$(get_id "$target_dir" 2>/dev/null || true)"
+  printf '%s:\t%s/\n' "${id:-?}" "$(basename "$target_dir")"
 
-  while IFS= read -r entry; do
-    dir_id="$(get_id "$target_dir/$entry" 2>/dev/null)"
-    printf '%s:\t  %s\n' "${dir_id:-?}" "$entry"
+  while IFS="\n" read -r entry; do
+    id="$(get_id "$target_dir/$entry" 2>/dev/null || true)"
+    [[ -f "$target_dir/$entry" ]] && {
+      entry="${entry#*\#}"
+    }
+    printf '%s:\t  %s\n' "${id:-?}" "$entry"
   done < <(ls -p -- "$target_dir")
 }
 
