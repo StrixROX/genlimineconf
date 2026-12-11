@@ -21,7 +21,7 @@ add_entry() {
   parent_dir="$(get_dir "$is_kernel" "$parent_id" "$parent_name" "")"
   [[ "$?" -eq 0 ]] || return 1
 
-  if get_entry "" "$entry_name" "$parent_dir" 2>/dev/null; then
+  if get_entry "" "$entry_name" "$parent_dir" 1>/dev/null 2>&1; then
     printf 'Error: entry %s already exists' "$entry_name" >&2
     return 1
   fi
