@@ -36,32 +36,36 @@ get_dir() {
   local target_dir="$ENTRIES_DIR"
 
   if [[ "$kernel" -eq 1 ]]; then
-    local kernel_file
-    kernel_file="$(find "$ENTRIES_DIR" -type f -name ".kernel" -print -quit)"
+    local kernel_marker
+    kernel_marker="$(find "$ENTRIES_DIR" -type f -name ".kernel" -print -quit)"
 
-    [[ -n "$kernel_file" ]] || {
+    [[ -n "$kernel_marker" ]] || {
       printf 'Error: KERNEL_DIR not found\n' >&2
       return 1
     }
 
-    target_dir="$(dirname "$kernel_file")"
+    target_dir="$(dirname -- "$kernel_marker")"
   elif [[ -n "$dir_id" ]]; then
-    local id_file
-    id_file="$(find "$parent_dir" -type f -name ".id_${dir_id}" -print -quit)"
+    target_dir="$(find "$parent_dir" -type d -name "${dir_id}#*" -print -quit)"
 
-    [[ -n "$id_file" ]] || {
-      printf 'Error: directory ID %s not found\n' "$dir_id" >&2
+    [[ -n "$target_dir" ]] || {
+      printf 'Error: directory ID "%s" not found\n' "$dir_id" >&2
       return 1
     }
-
-    target_dir="$(dirname "$id_file")"
   elif [[ -n "$dir_name" ]]; then
-    target_dir="$parent_dir/$dir_name"
+    target_dir="$(find "$parent_dir" -maxdepth 1 -type d -name "*#${dir_name}" -print)"
 
-    [[ -d "$target_dir" ]] || {
+    [[ -n "$target_dir" ]] || {
       printf 'Error: directory "%s" not found\n' "$dir_name" >&2
       return 1
     }
+
+    local n_matches
+    n_matches="$(printf '%s\n' "$target_dir" | wc -l)"
+    if [[ "$n_matches" -gt 1 ]]; then
+      printf 'Error: multiple directories exist with name %s. Please use -i flag instead' "$dir_name" >&2
+      return 1
+    fi
   fi
 
   printf '%s\n' "$target_dir"
@@ -83,12 +87,19 @@ get_entry() {
     }
 
   elif [[ -n "$entry_name" ]]; then
-    target_entry="$(find "$parent_dir" -maxdepth 1 -type f -name "*#${entry_name}" -print -quit)"
+    target_entry="$(find "$parent_dir" -maxdepth 1 -type f -name "*#${entry_name}" -print)"
 
     [[ -n "$target_entry" ]] || {
       printf 'Error: entry "%s" not found\n' "$entry_name" >&2
       return 1
     }
+
+    local n_matches
+    n_matches="$(printf '%s\n' "$target_entry" | wc -l)"
+    if [[ "$n_matches" -gt 1 ]]; then
+      printf 'Error: multiple entries exist with name %s. Please use -i flag instead' "$entry_name" >&2
+      return 1
+    fi
   fi
 
   printf '%s\n' "$target_entry"
@@ -117,6 +128,7 @@ update_max_id() {
   printf '%d' "$new_id" > "$max_id_file"
 }
 
+# TODO: make obsolete
 get_id() {
   local target="$1"
 
@@ -148,5 +160,49 @@ get_id() {
   fi
 
   printf '%d\n' "$target_id"
+}
+
+get_name() {
+  local target="$1"
+
+  [[ -e "$target" ]] || {
+    printf 'Error: %s does not exist' "$target" >&2
+    return 1
+  }
+
+  local base_name
+  local name
+
+  base_name="$(basename -- "$target")"
+  name="${base_name#*\#}"
+
+  if [[ "$base_name" = "$name" ]]; then
+    printf 'Error: Unable to get name from %s' "$base_name" >&2
+    return 1
+  fi
+
+  printf '%s\n' "$name"
+}
+
+get_id() {
+  local target="$1"
+
+  [[ -e "$target" ]] || {
+    printf 'Error: %s does not exist' "$target" >&2
+    return 1
+  }
+
+  local base_name
+  local id
+
+  base_name="$(basename -- "$target")"
+  id="${base_name%%#*}"
+
+  if [[ "$base_name" = "$id" ]]; then
+    printf 'Error: Unable to get id from %s' "$base_name" >&2
+    return 1
+  fi
+
+  printf '%d\n' "$id"
 }
 

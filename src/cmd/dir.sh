@@ -13,35 +13,36 @@ add_dir() {
   }
 
   local parent_dir
-  local new_dir
   local new_id
+  local new_dir
 
-  parent_dir="$(get_dir "" "$parent_id" "$parent_name" "")"
-  [[ "$?" -eq 0 ]] || return 1
+  parent_dir="$(get_dir "" "$parent_id" "$parent_name" "")" || return 1
 
   if [[ "$is_kernel" -eq 1 ]]; then
-    local existing_kernel_dir
-    existing_kernel_dir="$(find "$ENTRIES_DIR" -type f -name ".kernel" -print -quit)"
+    local kernel_marker
+    kernel_marker="$(find "$ENTRIES_DIR" -type f -name ".kernel" -print -quit)"
 
-    if [[ -n "$existing_kernel_dir" ]]; then
-      printf 'Error: KERNEL_DIR already exists\n' >&2
+    if [[ -n "$kernel_marker" ]]; then
+      local kernel_dir
+      kernel_dir="$(get_name "$(dirname -- "$kernel_marker")")"
+      printf 'Error: %s is already marked as KERNEL_DIR. Unmark or remove %s to add a new KERNEL_DIR\n' \
+        "$kernel_dir" "$kernel_dir" >&2
       return 1
     fi
   fi
 
-  new_dir="$parent_dir/$dir_name"
+  new_id="$(get_new_id)"
+  new_dir="${parent_dir}/${new_id}#${dir_name}"
   if [[ -e "$new_dir" ]]; then
-    printf 'Error: Directory already exists\n' >&2
+    printf 'Error: directory %s with ID %d already exists\n' "$dir_name" "$new_id" >&2
     return 1
   fi
 
-  new_id="$(get_new_id)"
-
   mkdir -p "$new_dir"
-  touch "$new_dir/.id_$new_id"
   if [[ "$is_kernel" -eq 1 ]]; then
     touch "$new_dir/.kernel"
   fi
+
   update_max_id "$new_id"
 }
 
@@ -59,16 +60,13 @@ remove_dir() {
   local parent_dir
   local target_dir
 
-  parent_dir="$(get_dir "" "$parent_id" "$parent_name" "")"
-  [[ "$?" -eq 0 ]] || return 1
+  parent_dir="$(get_dir "" "$parent_id" "$parent_name" "")" || return 1
 
   if [[ "$is_id" -eq 1 ]]; then
-    target_dir="$(get_dir "" "$target" "" "$parent_dir")"
+    target_dir="$(get_dir "" "$target" "" "$parent_dir")" || return 1
   else
-    target_dir="$(get_dir "" "" "$target" "$parent_dir")"
+    target_dir="$(get_dir "" "" "$target" "$parent_dir")" || return 1
   fi
-
-  [[ "$?" -eq 0 ]] || return 1
 
   rm -rf "$target_dir"
 }
@@ -87,29 +85,30 @@ list_dir() {
   local parent_dir
   local target_dir
 
-  parent_dir="$(get_dir "" "$parent_id" "$parent_name" "")"
-  [[ "$?" -eq 0 ]] || return 1
+  parent_dir="$(get_dir "" "$parent_id" "$parent_name" "")" || return 1
 
   if [[ "$is_id" -eq 1 ]]; then
-    target_dir="$(get_dir "" "$target" "" "$parent_dir")"
+    target_dir="$(get_dir "" "$target" "" "$parent_dir")" || return 1
   else
-    target_dir="$(get_dir "" "" "$target" "$parent_dir")"
+    target_dir="$(get_dir "" "" "$target" "$parent_dir")" || return 1
   fi
 
-  [[ "$?" -eq 0 ]] || return 1
+  local node_id
+  local node_name
 
-  local id
+  node_id="$(get_id "$target_dir" 2>/dev/null || true)"; node_id="${node_id:-?}"
+  node_name="$(get_name "$target_dir" 2>/dev/null || true)"; node_name="${node_name:-?}"
 
-  id="$(get_id "$target_dir" 2>/dev/null || true)"
-  printf '%s:\t%s/\n' "${id:-?}" "$(basename "$target_dir")"
+  printf '%s:\t%s/\n' "$node_id" "$node_name"
 
   while IFS="\n" read -r entry; do
-    id="$(get_id "$target_dir/$entry" 2>/dev/null || true)"
-    [[ -f "$target_dir/$entry" ]] && {
-      entry="${entry#*\#}"
-    }
-    printf '%s:\t  %s\n' "${id:-?}" "$entry"
-  done < <(ls -p -- "$target_dir")
+    node_id="$(get_id "$target_dir/$entry" 2>/dev/null || true)"; node_id="${node_id:-?}"
+    node_name="$(get_name "$target_dir/$entry" 2>/dev/null || true)"; node_name="${node_name:-?}"
+
+    [[ -d "$target_dir/$entry" ]] && { node_name="${node_name}/"; }
+
+    printf '%s:\t  %s\n' "$node_id" "$node_name"
+  done < <(ls -- "$target_dir")
 }
 
 rename_dir() {
@@ -126,26 +125,28 @@ rename_dir() {
 
   local parent_dir
   local target_dir
+  local target_dir_id
+  local target_dir_name
   local new_dir
 
-  parent_dir="$(get_dir "" "$parent_id" "$parent_name" "")"
-  [[ "$?" -eq 0 ]] || return 1
-
-  new_dir="$parent_dir/$new_name"
-
-  if [[ -d "$new_dir" ]]; then
-    printf 'Error: directory %s already exists\n' "$new_name" >&2
-    return 1
-  fi
+  parent_dir="$(get_dir "" "$parent_id" "$parent_name" "")" || return 1
 
   target_dir=""
   if [[ "$is_id" -eq 1 ]]; then
-    target_dir="$(get_dir "" "$old_target" "" "$parent_dir")"
+    target_dir="$(get_dir "" "$old_target" "" "$parent_dir")" || return 1
   else
-    target_dir="$(get_dir "" "" "$old_target" "$parent_dir")"
+    target_dir="$(get_dir "" "" "$old_target" "$parent_dir")" || return 1
   fi
 
-  [[ "$?" -eq 0 ]] || return 1
+  target_dir_id="$(get_id "$target_dir")"
+  target_dir_name="$(get_name "$target_dir")"
+
+  new_dir="${parent_dir}/${target_dir_id}#${new_name}" || return 1
+
+  if [[ -e "$new_dir" ]]; then
+    printf 'Error: directory %s with ID %d already exists\n' "$target_dir_name" "$target_dir_id" >&2
+    return 1
+  fi
 
   mv "$target_dir" "$new_dir"
 }
