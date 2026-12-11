@@ -120,8 +120,8 @@ OPTIONS:
   -k        Add entry to the directory marked as KERNEL_DIR (cannot be used with -P or -p). If not found, entry is not added
   -P ID     Parent directory ID under which to add the entry (cannot be used with -k or -p). If not found, entry is not added
   -p NAME   Root-level parent directory name under which to add the entry (cannot be used with -k or -P). If not found, entry is not added
-  -t NUM    Unix epoch timestamp when the hook was invoked. If passed, overwrites or adds only if the entry was last modified with a timestamp less than TIME
 EOF
+#  -t NUM    Unix epoch timestamp when the hook was invoked. If passed, overwrites or adds only if the entry was last modified with a timestamp less than TIME
 }
 
 usage_remove_entry() {
@@ -138,9 +138,9 @@ OPTIONS:
   -k        Remove entry from the directory marked as KERNEL_DIR (cannot be used with -P or -p). If not found, entry is not removed
   -P ID     Parent directory ID containing the entry to remove (cannot be used with -k or -p). If not found, entry is not removed
   -p NAME   Root-level parent directory name containing the entry to remove (cannot be used with -k or -P). If not found, entry is not removed
-  -t NUM    Unix epoch timestamp when the hook was invoked. If passed, removes only if the entry was last modified with a timestamp less than TIME
   -i        Treat ENTRY as entry ID instead of an entry name
 EOF
+#  -t NUM    Unix epoch timestamp when the hook was invoked. If passed, removes only if the entry was last modified with a timestamp less than TIME
 }
 
 usage_show_entry() {
@@ -176,9 +176,9 @@ OPTIONS:
   -k        Look up entry inside the directory marked as KERNEL_DIR (cannot be used with -P or -p)
   -P ID     Parent directory ID containing the entry to rename (cannot be used with -k or -p). If not found, entry is not renamed
   -p NAME   Root-level parent directory name containing the entry to rename (cannot be used with -k or -p). If not found, entry is not renamed
-  -t NUM    Unix epoch timestamp when the hook was invoked. If passed, renames only if the entry was last modified with a timestamp less than TIME
   -i        Treat ENTRY as entry ID instead of an entry name
 EOF
+#  -t NUM    Unix epoch timestamp when the hook was invoked. If passed, renames only if the entry was last modified with a timestamp less than TIME
 }
 
 usage_show_options() {

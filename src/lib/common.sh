@@ -37,7 +37,7 @@ get_dir() {
 
   if [[ "$kernel" -eq 1 ]]; then
     local kernel_file
-    kernel_file="$(find "$parent_dir" -type f -name ".kernel" -print -quit)"
+    kernel_file="$(find "$ENTRIES_DIR" -type f -name ".kernel" -print -quit)"
 
     [[ -n "$kernel_file" ]] || {
       printf 'Error: KERNEL_DIR not found\n' >&2
@@ -65,6 +65,35 @@ get_dir() {
   fi
 
   printf '%s\n' "$target_dir"
+}
+
+get_entry() {
+  local entry_id="$2"
+  local entry_name="$3"
+  local parent_dir="${4:-$ENTRIES_DIR}"
+
+  local target_entry=""
+
+  if [[ -n "$entry_id" ]]; then
+    local entry_file
+    entry_file="$(grep -rn --include='*' "^# ${id}" "$parent_dir")"
+
+    [[ -f "$entry_file" ]] || {
+      printf 'Error: entry ID %s not found\n' "$entry_id" >&2
+      return 1
+    }
+
+    target_entry="$entry_file"
+  elif [[ -n "$entry_name" ]]; then
+    target_entry="$parent_dir/$entry_name"
+
+    [[ -f "$target_dir" ]] || {
+      printf 'Error: entry "%s" not found\n' "$entry_name" >&2
+      return 1
+    }
+  fi
+
+  printf '%s\n' "$target_entry"
 }
 
 get_new_id() {
@@ -110,7 +139,42 @@ get_id() {
 
       target_id="${id_file_name#.id_}"
     fi
+  else
+    if [[ -f "$target" ]]; then
+      { IFS= read -r _ target_id _; } < "$target"
+    fi
   fi
 
   printf '%d\n' "$target_id"
+}
+
+clean_delete_history() {
+  local delete_history="$ENTRIES_DIR/.delete_history"
+
+  # TODO: complete
+}
+
+record_entry_delete() {
+  local delete_history="$ENTRIES_DIR/.delete_history"
+  local entry_id="$1"
+  local t_updated="$2"
+
+  printf '%d %d\n' "$entry_id" "$t_updated" >> "$delete_history"
+
+  clean_delete_history
+}
+
+keep_entry_deleted() {
+  local delete_history="$ENTRIES_DIR/.delete_history"
+  local entry_id="$1"
+  local t_updated="$2"
+
+  local timestamp
+  timestamp="$(awk -v id="$entry_id" '$1 == id && $2 != "" { print $2; exit }' "$delete_history")"
+
+  if [[ -n "$timestamp" ]] && [[ "$timestamp" -gt "$t_updated" ]]; then
+    return 0
+  fi
+
+  return 1
 }

@@ -7,13 +7,14 @@ source "$CMD_DIR/entry.sh"
 
 cli_add_entry() {
   local OPTIND=1 opt is_kernel=0 parent_id="" parent_name="" t_updated="" entry_name="" entry_data=""
-  while getopts ":hkP:p:t:" opt; do
+  #while getopts ":hkP:p:t:" opt; do
+  while getopts ":hkP:p:" opt; do
     case "$opt" in
       h) usage_add_entry; return 0 ;;
       k) is_kernel=1 ;;
       P) parent_id="$OPTARG" ;;
       p) parent_name="$OPTARG" ;;
-      t) t_updated="$OPTARG" ;;
+      #t) t_updated="$OPTARG" ;;
       \?|:) usage_add_entry >&2; return 1 ;;
     esac
   done
@@ -43,14 +44,15 @@ cli_add_entry() {
 
 cli_remove_entry() {
   local OPTIND=1 opt is_id=0 is_kernel=0 parent_id="" parent_name="" t_updated="" target=""
-  while getopts ":hikP:p:t:" opt; do
+  #while getopts ":hikP:p:t:" opt; do
+  while getopts ":hikP:p:" opt; do
     case "$opt" in
       h) usage_remove_entry; return 0 ;;
       i) is_id=1 ;;
       k) is_kernel=1 ;;
       P) parent_id="$OPTARG" ;;
       p) parent_name="$OPTARG" ;;
-      t) t_updated="$OPTARG" ;;
+      #t) t_updated="$OPTARG" ;;
       \?|:) usage_remove_entry >&2; return 1 ;;
     esac
   done
@@ -118,14 +120,15 @@ cli_show_entry() {
 
 cli_rename_entry() {
   local OPTIND=1 opt is_id=0 is_kernel=0 parent_id="" parent_name="" t_updated="" old_target="" new_name=""
-  while getopts ":hikP:p:t:" opt; do
+  #while getopts ":hikP:p:t:" opt; do
+  while getopts ":hikP:p:" opt; do
     case "$opt" in
       h) usage_rename_entry; return 0 ;;
       i) is_id=1 ;;
       k) is_kernel=1 ;;
       P) parent_id="$OPTARG" ;;
       p) parent_name="$OPTARG" ;;
-      t) t_updated="$OPTARG" ;;
+      #t) t_updated="$OPTARG" ;;
       \?|:) usage_rename_entry >&2; return 1 ;;
     esac
   done

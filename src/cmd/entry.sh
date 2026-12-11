@@ -13,6 +13,24 @@ add_entry() {
     printf '[cmd::add_entry]\n  is_kernel_dir: %d\n  parent_id: %s\n  parent_name: %s\n  t_updated: %s\n  name: "%s"\n  data:\n%s\n' \
       "$is_kernel" "${parent_id:-<none>}" "${parent_name:-<none>}" "${t_updated:-<none>}" "$entry_name" "$entry_data"
   }
+
+  local parent_dir
+  local new_entry
+  local new_id
+
+  parent_dir="$(get_dir "$is_kernel" "$parent_id" "$parent_name" "")"
+  [[ "$?" -eq 0 ]] || return 1
+
+  new_entry="$parent_dir/$entry_name"
+  if [[ -f "$new_entry" ]]; then
+    printf 'Error: entry %s already exists' "$target" >&2
+    return 1
+  fi
+
+  new_id="$(get_new_id)"
+  touch -- "$new_entry"
+  printf '# {}\n{}' "$new_id" "$entry_data" > "$new_entry"
+  update_max_id "$new_id"
 }
 
 remove_entry() {
@@ -27,6 +45,21 @@ remove_entry() {
     printf '[cmd::remove_entry]\n  is_id: %d\n  is_kernel_dir: %d\n  parent_id: %s\n  parent_name: %s\n  t_updated: %s\n  target: "%s"\n' \
       "$is_id" "$is_kernel" "${parent_id:-<none>}" "${parent_name:-<none>}" "${t_updated:-<none>}" "$target"
   }
+
+  local parent_dir
+  local target_entry
+
+  parent_dir="$(get_dir "$is_kernel" "$parent_id" "$parent_name" "")"
+  [[ "$?" -eq 0 ]] || return 1
+
+  if [[ "$is_id" -eq 1 ]]; then
+    target_entry="$(get_entry "$target" "" "$parent_dir")"
+  else
+    target_entry="$(get_entry "" "$target" "$parent_dir")"
+  fi
+  [[ "$?" -eq 0 ]] || return 1
+
+  rm -f "$target_entry"
 }
 
 show_entry() {
@@ -40,6 +73,27 @@ show_entry() {
     printf '[cmd::show_entry]\n  is_id: %d\n  is_kernel_dir: %d\n  parent_id: %s\n  parent_name: %s\n  target: "%s"\n' \
       "$is_id" "$is_kernel" "${parent_id:-<none>}" "${parent_name:-<none>}" "$target"
   }
+
+  local parent_dir
+  local target_entry
+
+  parent_dir="$(get_dir "$is_kernel" "$parent_id" "$parent_name" "")"
+  [[ "$?" -eq 0 ]] || return 1
+
+  if [[ "$is_id" -eq 1 ]]; then
+    target_entry="$(get_entry "$target" "" "$parent_dir")"
+  else
+    target_entry="$(get_entry "" "$target" "$parent_dir")"
+  fi
+
+  [[ "$?" -eq 0 ]] || return 1
+
+  local entry_id
+
+  entry_id="$(get_id $target_entry 2>/dev/null)"
+  printf '%s:\t%s/\n' "${entry_id:-?}" "$(basename $target_entry)"
+
+  tail -n +2 "$target_entry"
 }
 
 rename_entry() {
@@ -55,4 +109,27 @@ rename_entry() {
     printf '[cmd::rename_entry]\n  is_id: %d\n  is_kernel_dir: %d\n  parent_id: %s\n  parent_name: %s\n  t_updated: %s\n  old: "%s"\n  new: "%s"\n' \
       "$is_id" "$is_kernel" "${parent_id:-<none>}" "${parent_name:-<none>}" "${t_updated:-<none>}" "$old_target" "$new_name"
   }
+
+  local parent_dir
+  local target_entry
+  local new_entry
+
+  parent_dir="$(get_dir "$is_kernel" "$parent_id" "$parent_name" "")"
+  [[ "$?" -eq 0 ]] || return 1
+
+  if [[ "$is_id" -eq 1 ]]; then
+    target_entry="$(get_entry "$target" "" "$parent_dir")"
+  else
+    target_entry="$(get_entry "" "$target" "$parent_dir")"
+  fi
+  [[ "$?" -eq 0 ]] || return 1
+
+  new_entry="$parent_dir/$new_name"
+
+  if [[ -f "$new_entry" ]]; then
+    printf 'Error: entry %s already exists' "$new_name"
+    return 1
+  fi
+
+  mv "$target_entry" "$new_entry"
 }
