@@ -20,6 +20,7 @@ SUBCOMMANDS:
   remove-entry  Remove an entry. If neither -k, nor -P, nor -p is passed, entry is removed from root level
   show-entry    Show entry info and content
   rename-entry  Rename an entry
+  update-entry  Update locally assignable options for an entry
   show-options  List global Limine options defined in /etc/genlimineconf/global_options.conf
 EOF
 }
@@ -179,6 +180,25 @@ OPTIONS:
   -i        Treat ENTRY as entry ID instead of an entry name
 EOF
 #  -t NUM    Unix epoch timestamp when the hook was invoked. If passed, renames only if the entry was last modified with a timestamp less than TIME
+}
+
+usage_modify_entry_data() {
+  cat <<'EOF'
+Usage: genlimineconf update-entry [OPTIONS] ENTRY NEW_DATA
+
+Update locally assignable options for an entry
+
+POSITIONALS:
+  ENTRY     Entry ID if -i is passed; otherwise entry name (at root level unless -k, -P, or -p is passed)
+  NEW_DATA  Newline-separated 'key: value' entry options as per Limine CONFIG.md (https://github.com/limine-bootloader/limine/blob/v12.x/CONFIG.md). Not validated by genlimineconf; must follow Limine locally assignable options rules
+
+OPTIONS:
+  -h        Print this help message and exit
+  -k        Look up entry inside the directory marked as KERNEL_DIR (cannot be used with -P or -p). If not found, entry is not updated
+  -P ID     Parent directory ID containing the entry to update (cannot be used with -k or -p). If not found, entry is not updated
+  -p NAME   Root-level parent directory name containing the entry to update (cannot be used with -k or -P). If not found, entry is not updated
+  -i        Treat ENTRY as entry ID instead of an entry name
+EOF
 }
 
 usage_show_options() {

@@ -37,7 +37,7 @@ cli_add_entry() {
     usage_add_entry >&2
     return 1
   fi
-  [[ -n "$entry_name" ]] || { usage_add_entry >&2; return 1; }
+  [[ -n "$entry_name" && -n "$entry_data" ]] || { usage_add_entry >&2; return 1; }
 
   add_entry "$is_kernel" "$parent_id" "$parent_name" "$t_updated" "$entry_name" "$entry_data"
 }
@@ -158,4 +158,40 @@ cli_rename_entry() {
   [[ -n "$new_name" ]] || { usage_rename_entry >&2; return 1; }
 
   rename_entry "$is_id" "$is_kernel" "$parent_id" "$parent_name" "$t_updated" "$old_target" "$new_name"
+}
+
+cli_update_entry() {
+  local OPTIND=1 opt is_id=0 is_kernel=0 parent_id="" parent_name="" target="" new_data=""
+  while getopts ":hikP:p:" opt; do
+    case "$opt" in
+      h) usage_modify_entry_data; return 0 ;;
+      i) is_id=1 ;;
+      k) is_kernel=1 ;;
+      P) parent_id="$OPTARG" ;;
+      p) parent_name="$OPTARG" ;;
+      \?|:) usage_modify_entry_data >&2; return 1 ;;
+    esac
+  done
+  shift $((OPTIND - 1))
+
+  [[ $# -eq 2 ]] || { usage_modify_entry_data >&2; return 1; }
+  target="$1"
+  new_data="$2"
+
+  if [[ -n "$parent_id" && -n "$parent_name" ]] ||
+     [[ "$is_kernel" -eq 1 && ( -n "$parent_id" || -n "$parent_name" ) ]]; then
+    usage_modify_entry_data >&2
+    return 1
+  fi
+  if [[ -n "$parent_id" ]] && ! is_int "$parent_id"; then
+    usage_modify_entry_data >&2
+    return 1
+  fi
+  if [[ "$is_id" -eq 1 ]] && ! is_int "$target"; then
+    usage_modify_entry_data >&2
+    return 1
+  fi
+  [[ -n "$target" && -n "$new_data" ]] || { usage_modify_entry_data >&2; return 1; }
+
+  modify_entry_data "$is_id" "$is_kernel" "$parent_id" "$parent_name" "$target" "$new_data"
 }

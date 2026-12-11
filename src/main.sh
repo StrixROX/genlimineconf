@@ -30,6 +30,7 @@ main() {
     remove-entry) with_lock -x cli_remove_entry "$@" ;;
     show-entry)   with_lock -s cli_show_entry "$@" ;;
     rename-entry) with_lock -x cli_rename_entry "$@" ;;
+    update-entry) with_lock -x cli_update_entry "$@" ;;
     show-options) with_lock -s cli_show_options "$@" ;;
     *)
       echo "Unknown cmd: $cmd" >&2

@@ -137,3 +137,30 @@ rename_entry() {
 
   mv "$target_entry" "$new_entry"
 }
+
+modify_entry_data() {
+  local is_id="$1"
+  local is_kernel="$2"
+  local parent_id="$3"
+  local parent_name="$4"
+  local target="$5"
+  local new_data="$6"
+
+  [[ -n "${DEBUG:-}" ]] && {
+    printf '[cmd::modify_entry_data]\n  is_id: %d\n  is_kernel_dir: %d\n  parent_id: %s\n  parent_name: %s\n  target: "%s"\n  new_data:\n%s\n' \
+      "$is_id" "$is_kernel" "${parent_id:-<none>}" "${parent_name:-<none>}" "$target" "$new_data"
+  }
+
+  local parent_dir
+  local target_entry
+
+  parent_dir="$(get_dir "$is_kernel" "$parent_id" "$parent_name" "")" || return 1
+
+  if [[ "$is_id" -eq 1 ]]; then
+    target_entry="$(get_entry "$target" "" "$parent_dir")" || return 1
+  else
+    target_entry="$(get_entry "" "$target" "$parent_dir")" || return 1
+  fi
+
+  printf '%s' "$new_data" > "$target_entry"
+}
