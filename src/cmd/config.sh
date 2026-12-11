@@ -9,6 +9,11 @@ update_config() {
   [[ -n "$DEBUG" ]] && {
     printf '[cmd::update_config]\n  dry_run: %d\n' "$dry_run"
   }
+
+  if ! get_dir "1" "" "" "" "" 1>/dev/null 2>&1; then
+    printf 'Error: KERNEL_DIR not found. A directory must be marked as the KERNEL_DIR' >&2
+    return 1
+  fi
 }
 
 show_options() {
