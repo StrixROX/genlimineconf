@@ -42,7 +42,7 @@ log_err() {
 
 log_dbg() {
   local msg="$1"
-  printf 'Debug: %s\n' "$msg"
+  printf 'Debug: %s\n' "$msg" >&2
   logger -t "genlimineconf-snapper-plugin" -p debug "$msg"
 }
 
@@ -144,4 +144,3 @@ case "$ACTION" in
     exit 0
     ;;
 esac
-```

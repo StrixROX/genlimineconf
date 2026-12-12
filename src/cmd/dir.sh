@@ -101,7 +101,7 @@ list_dir() {
     [[ -d "$entry" ]] && { node_name="${node_name}/"; }
 
     printf '%s: %s\n' "${node_id:-?}" "${node_name:-?}"
-  done < <(find "$target_dir" -maxdepth 1 ! -name '.*')
+  done < <(find "$target_dir" -mindepth 1 -maxdepth 1 ! -name '.*')
 }
 
 rename_dir() {
