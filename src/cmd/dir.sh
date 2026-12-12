@@ -95,19 +95,13 @@ list_dir() {
 
   local node_id
   local node_name
-
-  node_id="$(get_id "$target_dir" 2>/dev/null || true)"; node_id="${node_id:-?}"
-  node_name="$(get_name "$target_dir" 2>/dev/null || true)"; node_name="${node_name:-?}"
-
-  printf '%s:\t%s/\n' "$node_id" "$node_name"
-
   while IFS="\n" read -r entry; do
-    node_id="$(get_id "$target_dir/$entry" 2>/dev/null || true)"; node_id="${node_id:-?}"
-    node_name="$(get_name "$target_dir/$entry" 2>/dev/null || true)"; node_name="${node_name:-?}"
+    node_id="$(get_id "$target_dir/$entry" 2>/dev/null || true)"
+    node_name="$(get_name "$target_dir/$entry" 2>/dev/null || true)"
 
     [[ -d "$target_dir/$entry" ]] && { node_name="${node_name}/"; }
 
-    printf '%s:\t  %s\n' "$node_id" "$node_name"
+    printf '%s: %s\n' "${node_id:-?}" "${node_name:-?}"
   done < <(ls -- "$target_dir")
 }
 

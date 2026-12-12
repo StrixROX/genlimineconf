@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 #
 # Kernel post-remove hook for genlimineconf.
 #

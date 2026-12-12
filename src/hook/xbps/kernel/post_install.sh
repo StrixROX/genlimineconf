@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 #
 # Kernel post-install hook for genlimineconf.
 #
@@ -23,7 +23,7 @@ default_os_name() {
 }
 
 parse_template() {
-  sed -e "s|@PKGNAME@|$PKGNAME|g" \i
+  sed -e "s|@PKGNAME@|$PKGNAME|g" \
       -e "s|@VERSION@|$VERSION|g" "$template"
 }
 

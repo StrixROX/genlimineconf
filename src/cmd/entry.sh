@@ -89,18 +89,18 @@ show_entry() {
     target_entry="$(get_entry "" "$target" "$parent_dir")" || return 1
   fi
 
-  local entry_id
   local entry_name
+  local entry_id
   local parent_id
+  local entry_data
 
-  entry_id="$(get_id "$target_entry" 2>/dev/null || true)"; entry_id="${entry_id:-?}"
-  entry_name="$(get_name "$target_entry" 2>/dev/null || true)"; entry_name="${entry_name:-?}"
-  parent_id="$(get_id "$(dirname -- "$target_entry")" || true)"; parent_id="${parent_id:-?}"
+  entry_name="$(get_name "$target_entry" 2>/dev/null || true)"
+  entry_id="$(get_id "$target_entry" 2>/dev/null || true)"
+  parent_id="$(get_id "$(dirname -- "$target_entry")" 2>/dev/null || true)"
+  entry_data="$(cat -- "$target_entry" 2>/dev/null || true)"
 
-  printf '%s [id: %s] [parent_id: %s]\n\n' \
-    "$entry_name" "$entry_id" "$parent_id"
-
-  cat -- "$target_entry"
+  printf '# name: %s\n# id: %s\n# parent_id: %s\n# entry_data:\n\n%s\n' \
+    "${entry_name:-?}" "${entry_id:-?}" "${parent_id:-?}" "${entry_data:-?}"
 }
 
 rename_entry() {

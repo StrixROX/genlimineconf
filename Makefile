@@ -1,16 +1,20 @@
-PREFIX          ?= /usr
-BIN_DIR         ?= $(PREFIX)/bin
-LIB_DIR         ?= $(PREFIX)/libexec/genlimineconf/lib
-CLI_DIR         ?= $(PREFIX)/libexec/genlimineconf/cli
-CMD_DIR         ?= $(PREFIX)/libexec/genlimineconf/cmd
-CONF_DIR        ?= /etc/genlimineconf
-TEMPLATE_DIR    ?= /etc/genlimineconf/templates
-KERNELHOOK_DIR  ?= /etc/kernel.d
-ENTRIES_DIR     ?= /var/lib/genlimineconf/-1\#root
-LOCK_FILE       ?= /run/lock/genlimineconf.lock
-DEFAULT_LIMINE_CONF_PATH ?= /boot/limine.conf
+PREFIX                    ?= /usr
+BIN_DIR                   ?= $(PREFIX)/bin
+LIB_DIR                   ?= $(PREFIX)/libexec/genlimineconf/lib
+CLI_DIR                   ?= $(PREFIX)/libexec/genlimineconf/cli
+CMD_DIR                   ?= $(PREFIX)/libexec/genlimineconf/cmd
+CONF_DIR                  ?= /etc/genlimineconf
+TEMPLATE_DIR              ?= /etc/genlimineconf/templates
+ENTRIES_DIR               ?= /var/lib/genlimineconf/-1\#root
+KERNELHOOK_DIR            ?= /etc/kernel.d
+KERNELHOOK_DIR_INSTALL    ?= $(KERNELHOOK_DIR)/post-install
+KERNELHOOK_DIR_REMOVE     ?= $(KERNELHOOK_DIR)/post-remove
+SNAPPER_PLUGIN_DIR        ?= /usr/lib/snapper/plugins
 
-DESTDIR         ?=
+LOCK_FILE                 ?= /run/lock/genlimineconf.lock
+DEFAULT_LIMINE_CONF_PATH  ?= /boot/limine.conf
+
+DESTDIR                   ?=
 
 -include config.mk
 
@@ -36,8 +40,9 @@ CMD_OUT := $(patsubst src/cmd/%,dist$(CMD_DIR)/%,$(CMD_SRC))
 TEMPLATE_SRC := $(wildcard static/template/*.in)
 TEMPLATE_OUT := $(patsubst static/template/%,dist$(TEMPLATE_DIR)/%,$(TEMPLATE_SRC))
 
-HOOK_INSTALL_OUT := dist$(KERNELHOOK_DIR)/post-install/70-genlimineconf
-HOOK_REMOVE_OUT  := dist$(KERNELHOOK_DIR)/post-remove/70-genlimineconf
+HOOK_INSTALL_OUT := dist$(KERNELHOOK_DIR_INSTALL)/70-genlimineconf
+HOOK_REMOVE_OUT  := dist$(KERNELHOOK_DIR_REMOVE)/70-genlimineconf
+SNAPPER_PLUGIN_OUT := dist$(SNAPPER_PLUGIN_DIR)/70-genlimineconf-snapper-plugin
 
 ENTRIES_OUT := dist$(ENTRIES_DIR)
 MAIN_OUT    := dist$(BIN_DIR)/genlimineconf
@@ -45,7 +50,7 @@ CONF_OUT    := dist$(CONF_DIR)/global-options.conf
 
 .PHONY: all clean install uninstall
 
-all: $(MAIN_OUT) $(LIB_OUT) $(CLI_OUT) $(CMD_OUT) $(CONF_OUT) $(ENTRIES_OUT) $(TEMPLATE_OUT) $(HOOK_INSTALL_OUT) $(HOOK_REMOVE_OUT)
+all: $(MAIN_OUT) $(LIB_OUT) $(CLI_OUT) $(CMD_OUT) $(CONF_OUT) $(ENTRIES_OUT) $(TEMPLATE_OUT) $(HOOK_INSTALL_OUT) $(HOOK_REMOVE_OUT) $(SNAPPER_PLUGIN_OUT)
 
 $(MAIN_OUT): src/main.sh
 	@mkdir -p $(dir $@)
@@ -85,6 +90,11 @@ $(HOOK_REMOVE_OUT): src/hook/xbps/kernel/post_remove.sh
 	$(SUBST) $< > $@
 	chmod 755 $@
 
+$(SNAPPER_PLUGIN_OUT): src/plugin/snapper/snapper_plugin.sh
+	@mkdir -p $(dir $@)
+	$(SUBST) $< > $@
+	chmod 755 $@
+
 $(CONF_OUT): static/global-options.conf.default
 	@mkdir -p $(dir $@)
 	$(SUBST) $< > $@
@@ -95,8 +105,7 @@ clean:
 
 install: all
 	@if [ -d "$(DESTDIR)$(CONF_DIR)" ] && [ -n "$$(ls -A "$(DESTDIR)$(CONF_DIR)" 2>/dev/null)" ]; then \
-		rm -f "$(CONF_OUT)"; \
-		rmdir --ignore-fail-on-non-empty "dist$(CONF_DIR)" 2>/dev/null || true; \
+		rm -rf "dist$(CONF_DIR)"; \
 	fi
 	cp -rn dist/. "$(DESTDIR)/"
 
@@ -106,4 +115,6 @@ uninstall:
 	rm -rfv "$(DESTDIR)$(CMD_DIR)"
 	rm -rfv "$(DESTDIR)$(LIB_DIR)"
 	rm -rfv "$(DESTDIR)$(ENTRIES_DIR)"
-	rm -rfv "$(DESTDIR)$(TEMPLATE_DIR)"
+	rm -fv "$(DESTDIR)$(KERNELHOOK_DIR_INSTALL)/70-genlimineconf"
+	rm -fv "$(DESTDIR)$(KERNELHOOK_DIR_REMOVE)/70-genlimineconf"
+	rm -fv "$(DESTDIR)$(SNAPPER_PLUGIN_DIR)/70-genlimineconf-snapper-plugin"
