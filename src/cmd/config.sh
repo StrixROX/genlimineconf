@@ -16,27 +16,30 @@ generate_entry() {
   local spaces
   local slashes
   local name
+  local id
 
-  spaces="$(printf '%*s' "$depth")"
+  spaces="$(printf '%*s' "$(( depth*2 ))")"
   slashes="$(printf '%*s' "$depth" | tr ' ' '/')"
-  name="$(get_name "$path")"
+  name="$(get_name "$path" 2>/dev/null || true)"
+  id="$(get_id "$path" 2>/dev/null || true)"
+
+  if [[ "$is_dir" -eq 1 ]]; then
+    printf '%s# Directory ID: %s\n' "$spaces" "${id:-?}"
+  else
+    printf '%s# Entry ID: %s\n' "$spaces" "${id:-?}"
+  fi
 
   if [[ "$is_kernel" -eq 1 ]]; then
-    entry+="${spaces}/${slashes}+${name}"
+    printf '%s/%s+%s\n' "$spaces" "$slashes" "$name"
   else
-    entry+="${spaces}/${slashes}${name}"
+    printf '%s/%s%s\n' "$spaces" "$slashes" "$name"
   fi
-
-  entry+=$'\n'
 
   if [[ ! "$is_dir" -eq 1 ]]; then
-    entry+="$(printf '%s# Entry ID: %s\n' "$spaces" "$(get_id "$path")")"
-    entry+="$(sed "s/^/$spaces/" "$path")"
-  else
-    entry+="$(printf '%s# Directory ID: %s\n' "$spaces" "$(get_id "$path")")"
+    local content
+    content="$(sed -e "s/^/$spaces/" "$path")"
+    printf '%s\n' "$content"
   fi
-
-  printf '%s\n' "$entry"
 }
 
 parse_all_nodes() {
@@ -150,6 +153,9 @@ init_config() {
   done < <(printf '%s\n' "$kernels")
 
   cli_update || return 1
+
+  printf 'limine.conf generated\n\n'
+  cli_update -n
 }
 
 update_config() {
@@ -199,6 +205,8 @@ update_config() {
       # new_content="$(trim_whitespaces "$new_content")"
     fi
 
+    new_content="$(trim_whitespaces "$new_content")"
+
     [[ "$dry_run" -eq 1 ]] && {
       printf '%s\n' "$new_content"
       return 0
@@ -212,20 +220,8 @@ update_config() {
     cp -- "$limine_conf" "$limine_conf.bak"
     printf '%s\n' "$new_content" > "$limine_conf"
   else
-    if ! {
-      mkdir -p -- "$(dirname -- "$limine_conf")"
-      touch -- "$limine_conf"
-    }; then
-      printf 'Error: unable to create %s. Are sure you are running this as root?\n' "$limine_conf" >&2
-      return 1
-    fi
-
-    [[ -w "$limine_conf" ]] || {
-      printf 'Error: unable to write to %s. Are sure you are running this as root?\n' "$limine_conf" >&2
-      return 1
-    }
-
-    printf '%s\n' "$new_content" > "$limine_conf"
+    printf 'Error: limine.conf not found\n' >&2
+    return 1
   fi
 }
 
