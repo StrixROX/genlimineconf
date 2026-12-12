@@ -136,13 +136,13 @@ init_config() {
     version="$(basename -- "$kernel" | sed -e "s|^vmlinuz-||g")"
     entry_name="${name} ${version}"
 
-    kernel_path="$(sed -e "s|^"$boot_dir"/||g" <<< "$kernel")" || continue
-    module_path="$(dirname -- "$kernel_path")/initramfs-$version.img"
+    kernel_path="$(sed -e "s|^"$boot_dir"||g" <<< "$kernel")" || continue
+    module_path="$(dirname -- "$kernel_path")initramfs-$version.img"
     options=(
       "comment: Kernel version: $version"
       "protocol: linux"
-      "kernel_path: boot():/$kernel_path"
-      "moduel_path: boot():/$module_path"
+      "kernel_path: boot():$kernel_path"
+      "moduel_path: boot():$module_path"
       "cmdline: quiet loglevel=3"
     )
     entry_data="$(printf '%s\n' "${options[@]}")"
