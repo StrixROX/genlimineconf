@@ -175,6 +175,11 @@ set_kernel_dir() {
   fi
 
   kernel_dir="$(get_dir 1 "" "" "" 2>/dev/null || true)"
+  if [[ -n "$kernel_dir" && "$target_dir" == "$kernel_dir" ]]; then
+    printf 'Error: %s is already marked as KERNEL_DIR\n' "$(get_name "$target_dir")" >&2
+    return 1
+  fi
+
   if [[ -n "$kernel_dir" ]]; then
     rm -f -- "${kernel_dir}/.kernel"
   fi
