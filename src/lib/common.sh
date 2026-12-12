@@ -223,3 +223,43 @@ get_id() {
   printf '%d\n' "$id"
 }
 
+get_limine_conf_path() {
+  local filename='limine.conf'
+
+  local universal_paths=(
+    '/boot/limine'
+    '/boot'
+    '/limine'
+    '/'
+  )
+
+  local efi_paths=(
+    '/boot/efi/EFI/BOOT'
+    '/boot/efi/EFI/limine'
+    '/boot/EFI/BOOT'
+    '/boot/EFI/limine'
+    '/efi/EFI/BOOT'
+    '/efi/EFI/limine'
+    '/EFI/BOOT'
+    '/EFI/limine'
+  )
+
+  local search_paths=("${efi_paths[@]}" "${universal_paths[@]}")
+  local limine_conf=""
+
+  local path
+  for path in "${search_paths[@]}"; do
+    local file="$path/$filename"
+    if [ -e "$file" ]; then
+      limine_conf="$file"
+      break
+    fi
+  done
+
+  if [[ -z "$limine_conf" ]]; then
+    printf 'Error: limine.conf not found' >&2
+    return 1
+  fi
+
+  printf '%s\n' "$limine_conf"
+}
