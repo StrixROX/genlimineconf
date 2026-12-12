@@ -142,8 +142,8 @@ init_config() {
       "comment: Kernel version: $version"
       "protocol: linux"
       "kernel_path: boot():$kernel_path"
-      "moduel_path: boot():$module_path"
-      "cmdline: quiet loglevel=3"
+      "module_path: boot():$module_path"
+      "cmdline: rw quiet loglevel=3"
     )
     entry_data="$(printf '%s\n' "${options[@]}")"
 
