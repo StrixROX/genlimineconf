@@ -31,19 +31,19 @@ SNAP_ID="${4:-}"
 log_info() {
   local msg="$1"
   printf 'Info: %s\n' "$msg"
-  logger -t "genlimineconf-snapper-hooks" -p info "$msg"
+  logger -t "genlimineconf-snapper-plugin" -p info "$msg"
 }
 
 log_err() {
   local msg="$1"
   printf 'Error: %s\n' "$msg" >&2
-  logger -t "genlimineconf-snapper-hooks" -p err "$msg"
+  logger -t "genlimineconf-snapper-plugin" -p err "$msg"
 }
 
 log_dbg() {
   local msg="$1"
   printf 'Debug: %s\n' "$msg"
-  logger -t "genlimineconf-snapper-hooks" -p debug "$msg"
+  logger -t "genlimineconf-snapper-plugin" -p debug "$msg"
 }
 
 # Extract <field> text from snapshot metadata xml
