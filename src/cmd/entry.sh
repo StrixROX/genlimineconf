@@ -63,7 +63,7 @@ remove_entry() {
     target_entry="$(get_entry "" "$target" "$parent_dir")" || return 1
   fi
 
-  rm -f "$target_entry"
+  rm -f -- "$target_entry"
 }
 
 show_entry() {
@@ -141,7 +141,7 @@ rename_entry() {
     return 1
   fi
 
-  mv "$target_entry" "$new_entry"
+  mv -- "$target_entry" "$new_entry"
 }
 
 modify_entry_data() {

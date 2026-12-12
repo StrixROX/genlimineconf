@@ -68,7 +68,7 @@ remove_dir() {
     target_dir="$(get_dir "" "" "$target" "$parent_dir")" || return 1
   fi
 
-  rm -rf "$target_dir"
+  rm -rf -- "$target_dir"
 }
 
 list_dir() {
@@ -148,5 +148,36 @@ rename_dir() {
     return 1
   fi
 
-  mv "$target_dir" "$new_dir"
+  mv -- "$target_dir" "$new_dir"
+}
+
+set_kernel_dir() {
+  local is_id="$1"
+  local parent_id="$2"
+  local parent_name="$3"
+  local target="$4"
+
+  [[ -n "$DEBUG" ]] && {
+    printf '[cmd::set_kernel_dir]\n  is_id: %d\n  parent_id: %s\n  parent_name: %s\n  target: "%s"\n' \
+      "$is_id" "${parent_id:-<none>}" "${parent_name:-<none>}" "$target"
+  }
+
+  local parent_dir
+  local target_dir
+  local kernel_dir
+
+  parent_dir="$(get_dir "" "$parent_id" "$parent_name" "")" || return 1
+
+  if [[ "$is_id" -eq 1 ]]; then
+    target_dir="$(get_dir "" "$target" "" "$parent_dir")" || return 1
+  else
+    target_dir="$(get_dir "" "" "$target" "$parent_dir")" || return 1
+  fi
+
+  kernel_dir="$(get_dir 1 "" "" "" 2>/dev/null || true)"
+  if [[ -n "$kernel_dir" ]]; then
+    rm -f -- "${kernel_dir}/.kernel"
+  fi
+
+  touch -- "${target_dir}/.kernel"
 }

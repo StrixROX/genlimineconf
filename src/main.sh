@@ -21,17 +21,18 @@ main() {
   shift
 
   case "$cmd" in
-    update)       with_lock -x cli_update "$@" ;;
-    add-dir)      with_lock -x cli_add_dir "$@" ;;
-    remove-dir)   with_lock -x cli_remove_dir "$@" ;;
-    list-dir)     with_lock -s cli_list_dir "$@" ;;
-    rename-dir)   with_lock -x cli_rename_dir "$@" ;;
-    add-entry)    with_lock -x cli_add_entry "$@" ;;
-    remove-entry) with_lock -x cli_remove_entry "$@" ;;
-    show-entry)   with_lock -s cli_show_entry "$@" ;;
-    rename-entry) with_lock -x cli_rename_entry "$@" ;;
-    update-entry) with_lock -x cli_update_entry "$@" ;;
-    show-options) with_lock -s cli_show_options "$@" ;;
+    update)          with_lock -x cli_update "$@" ;;
+    add-dir)         with_lock -x cli_add_dir "$@" ;;
+    remove-dir)      with_lock -x cli_remove_dir "$@" ;;
+    list-dir)        with_lock -s cli_list_dir "$@" ;;
+    rename-dir)      with_lock -x cli_rename_dir "$@" ;;
+    set-kernel-dir)  with_lock -x cli_set_kernel_dir "$@" ;;
+    add-entry)       with_lock -x cli_add_entry "$@" ;;
+    remove-entry)    with_lock -x cli_remove_entry "$@" ;;
+    show-entry)      with_lock -s cli_show_entry "$@" ;;
+    rename-entry)    with_lock -x cli_rename_entry "$@" ;;
+    update-entry)    with_lock -x cli_update_entry "$@" ;;
+    show-options)    with_lock -s cli_show_options "$@" ;;
     *)
       echo "Unknown cmd: $cmd" >&2
       usage_main >&2

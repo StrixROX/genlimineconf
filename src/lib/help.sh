@@ -11,17 +11,18 @@ OPTIONS:
   -h        Print this help message and exit
 
 SUBCOMMANDS:
-  update        Update limine configuration
-  add-dir       Add a new directory. If neither -P nor -p is passed, directory is added at root level
-  remove-dir    Remove a directory
-  list-dir      List directory contents
-  rename-dir    Rename a directory
-  add-entry     Add an entry. If neither -k, nor -P, nor -p is passed, entry is added at root level
-  remove-entry  Remove an entry. If neither -k, nor -P, nor -p is passed, entry is removed from root level
-  show-entry    Show entry info and content
-  rename-entry  Rename an entry
-  update-entry  Update locally assignable options for an entry
-  show-options  List global Limine options defined in /etc/genlimineconf/global_options.conf
+  update            Update limine configuration
+  add-dir           Add a new directory. If neither -P nor -p is passed, directory is added at root level
+  remove-dir        Remove a directory
+  list-dir          List directory contents
+  rename-dir        Rename a directory
+  set-kernel-dir    Mark a directory as KERNEL_DIR
+  add-entry         Add an entry. If neither -k, nor -P, nor -p is passed, entry is added at root level
+  remove-entry      Remove an entry. If neither -k, nor -P, nor -p is passed, entry is removed from root level
+  show-entry        Show entry info and content
+  rename-entry      Rename an entry
+  update-entry      Update locally assignable options for an entry
+  show-options      List global Limine options defined in /etc/genlimineconf/global_options.conf
 EOF
 }
 
@@ -102,6 +103,23 @@ OPTIONS:
   -h        Print this help message and exit
   -P ID     Parent directory ID containing the directory to rename (cannot be used with -p). If not found, directory is not renamed
   -p NAME   Root-level parent directory name containing the directory to rename (cannot be used with -P). If not found, directory is not renamed
+  -i        Treat DIR as directory ID instead of a directory name
+EOF
+}
+
+usage_set_kernel_dir() {
+  cat <<'EOF'
+Usage: genlimineconf set-kernel-dir [OPTIONS] DIR
+
+Mark a directory as KERNEL_DIR
+
+POSITIONALS:
+  DIR       Directory ID if -i is passed; otherwise directory name (at root level unless -P or -p is passed)
+
+OPTIONS:
+  -h        Print this help message and exit
+  -P ID     Parent directory ID containing the directory (cannot be used with -p). If not found, KERNEL_DIR is not changed
+  -p NAME   Root-level parent directory name containing the directory (cannot be used with -P). If not found, KERNEL_DIR is not changed
   -i        Treat DIR as directory ID instead of a directory name
 EOF
 }

@@ -136,3 +136,36 @@ cli_rename_dir() {
 
   rename_dir "$is_id" "$parent_id" "$parent_name" "$old_target" "$new_name" && update_config 0
 }
+
+cli_set_kernel_dir() {
+  local OPTIND=1 opt is_id=0 parent_id="" parent_name="" target=""
+  while getopts ":hiP:p:" opt; do
+    case "$opt" in
+      h) usage_set_kernel_dir; return 0 ;;
+      i) is_id=1 ;;
+      P) parent_id="$OPTARG" ;;
+      p) parent_name="$OPTARG" ;;
+      \?|:) usage_set_kernel_dir >&2; return 1 ;;
+    esac
+  done
+  shift $((OPTIND - 1))
+
+  [[ $# -eq 1 ]] || { usage_set_kernel_dir >&2; return 1; }
+  target="$1"
+
+  if [[ -n "$parent_id" && -n "$parent_name" ]]; then
+    usage_set_kernel_dir >&2
+    return 1
+  fi
+  if [[ -n "$parent_id" ]] && ! is_int "$parent_id"; then
+    usage_set_kernel_dir >&2
+    return 1
+  fi
+  if [[ "$is_id" -eq 1 ]] && ! is_int "$target"; then
+    usage_set_kernel_dir >&2
+    return 1
+  fi
+  [[ -n "$target" ]] || { usage_set_kernel_dir >&2; return 1; }
+
+  set_kernel_dir "$is_id" "$parent_id" "$parent_name" "$target"
+}
