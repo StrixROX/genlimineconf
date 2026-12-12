@@ -13,6 +13,11 @@ source "$CLI_DIR/entry.sh"
 source "$CLI_DIR/config.sh"
 
 main() {
+  if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
+    printf 'Error: genlimineconf must be run as root or via sudo.' >&2
+    return 1
+  fi
+
   local cmd="${1:-}"
   if [[ -z "$cmd" || "$cmd" == "-h" ]]; then
     usage_main
@@ -34,7 +39,7 @@ main() {
     update-entry)    with_lock -x cli_update_entry "$@" ;;
     show-options)    with_lock -s cli_show_options "$@" ;;
     *)
-      echo "Unknown cmd: $cmd" >&2
+      printf 'Unknown cmd: %s' "$cmd" >&2
       usage_main >&2
       return 1
       ;;
