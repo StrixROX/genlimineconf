@@ -119,9 +119,6 @@ get_entry_data() {
 
 case "$ACTION" in
   create-snapshot-post|modify-snapshot-post)
-    local entry_name
-    local entry_data
-
     entry_name="$(get_entry_name)" || return 1
     entry_data="$(get_entry_data)" || return 1
 
@@ -132,7 +129,6 @@ case "$ACTION" in
     genlimineconf add-entry -p "$DIR_NAME" "$entry_name" "$entry_data"
     ;;
   delete-snapshot-post)
-    local entry_name
     entry_name="$(
       genlimineconf list-dir "$DIR_NAME" \
         | grep -e "^[0-9]+:\s*${SNAP_ID}\s*\|" \
