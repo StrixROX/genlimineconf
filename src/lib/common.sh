@@ -91,7 +91,7 @@ get_dir() {
     local n_matches
     n_matches="$(printf '%s\n' "$target_dir" | wc -l)"
     if [[ "$n_matches" -gt 1 ]]; then
-      printf 'Error: multiple directories exist with name %s. Please use -i flag instead' "$dir_name" >&2
+      printf 'Error: multiple directories exist with name %s. Please use -i flag instead\n' "$dir_name" >&2
       return 1
     fi
   fi
@@ -125,7 +125,7 @@ get_entry() {
     local n_matches
     n_matches="$(printf '%s\n' "$target_entry" | wc -l)"
     if [[ "$n_matches" -gt 1 ]]; then
-      printf 'Error: multiple entries exist with name %s. Please use -i flag instead' "$entry_name" >&2
+      printf 'Error: multiple entries exist with name %s. Please use -i flag instead\n' "$entry_name" >&2
       return 1
     fi
   fi
@@ -160,7 +160,7 @@ get_name() {
   local target="$1"
 
   [[ -e "$target" ]] || {
-    printf 'Error: %s does not exist' "$target" >&2
+    printf 'Error: unable to get name. %s does not exist\n' "$target" >&2
     return 1
   }
 
@@ -171,7 +171,7 @@ get_name() {
   name="${base_name#*\#}"
 
   if [[ "$base_name" = "$name" ]]; then
-    printf 'Error: Unable to get name from %s' "$base_name" >&2
+    printf 'Error: unable to get name for %s\n' "$base_name" >&2
     return 1
   fi
 
@@ -182,7 +182,7 @@ get_id() {
   local target="$1"
 
   [[ -e "$target" ]] || {
-    printf 'Error: %s does not exist' "$target" >&2
+    printf 'Error: unable to get id. %s does not exist\n' "$target" >&2
     return 1
   }
 
@@ -193,7 +193,7 @@ get_id() {
   id="${base_name%%#*}"
 
   if [[ "$base_name" = "$id" ]]; then
-    printf 'Error: Unable to get id from %s' "$base_name" >&2
+    printf 'Error: unable to get id for %s\n' "$base_name" >&2
     return 1
   fi
 

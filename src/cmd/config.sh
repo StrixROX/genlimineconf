@@ -84,7 +84,7 @@ detect_kernels() {
   kernels="$(find "$boot_dir" -type f -name "$matcher" 2>/dev/null)" || return 1
 
   if [[ -z "$kernels" ]]; then
-    printf 'Error: unable to find kernel files (%s) in boot partition %s.\nMake sure kernels and their initramfs images are on the same partition as limine.conf. Other system configurations are not yet supported. However, other commands and kernel hooks can still be used\n' "$matcher" "$boot_dir" >&2
+    printf 'Error: unable to find kernel files (%s) in boot partition %s.\nMake sure kernels and their initramfs images are on the same partition as limine.conf. Other system configurations are not yet supported.\nHowever, other commands and kernel hooks can still be used\n' "$matcher" "$boot_dir" >&2
     return 1
   fi
 
@@ -160,7 +160,7 @@ update_config() {
   }
 
   if ! get_dir "1" "" "" "" "" 1>/dev/null 2>&1; then
-    printf 'Error: KERNEL_DIR not found. A directory must be marked as the KERNEL_DIR' >&2
+    printf 'Error: KERNEL_DIR not found. A directory must be marked as the KERNEL_DIR\n' >&2
     return 1
   fi
 
@@ -179,7 +179,7 @@ update_config() {
 
   if [[ -e "$limine_conf" ]]; then
     [[ -r "$limine_conf" ]] || {
-      printf 'Error: %s exists but unable to read. Are sure you are running this as root?' >&2
+      printf 'Error: %s exists but unable to read. Are sure you are running this as root?\n' "$limine_conf" >&2
       return 1
     }
 
@@ -205,7 +205,7 @@ update_config() {
     }
 
     [[ -w "$limine_conf" ]] || {
-      printf 'Error: unable to write to %s. Are sure you are running this as root?' >&2
+      printf 'Error: unable to write to %s. Are sure you are running this as root?\n' "$limine_conf" >&2
       return 1
     }
 
@@ -216,12 +216,12 @@ update_config() {
       mkdir -p -- "$(dirname -- "$limine_conf")"
       touch -- "$limine_conf"
     }; then
-      printf 'Error: unable to create %s. Are sure you are running this as root?' "$limine_conf" >&2
+      printf 'Error: unable to create %s. Are sure you are running this as root?\n' "$limine_conf" >&2
       return 1
     fi
 
     [[ -w "$limine_conf" ]] || {
-      printf 'Error: unable to write to %s. Are sure you are running this as root?' >&2
+      printf 'Error: unable to write to %s. Are sure you are running this as root?\n' "$limine_conf" >&2
       return 1
     }
 

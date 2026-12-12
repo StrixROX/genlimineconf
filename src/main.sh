@@ -14,7 +14,7 @@ source "$CLI_DIR/config.sh"
 
 main() {
   if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
-    printf 'Error: genlimineconf must be run as root or via sudo.' >&2
+    printf 'Error: genlimineconf must be run as root or via sudo.\n' >&2
     return 1
   fi
 
@@ -40,7 +40,7 @@ main() {
     update-entry)    with_lock -x cli_update_entry "$@" ;;
     show-options)    with_lock -s cli_show_options "$@" ;;
     *)
-      printf 'Unknown cmd: %s' "$cmd" >&2
+      printf 'Unknown cmd: %s\n' "$cmd" >&2
       usage_main >&2
       return 1
       ;;

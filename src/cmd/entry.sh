@@ -29,7 +29,7 @@ add_entry() {
 
   local entry_data_clean
   entry_data_clean="$(trim_whitespaces "$entry_data")" || {
-    printf 'Error: entry data is empty or contains only whitespaces'
+    printf 'Error: entry data is empty or contains only whitespaces\n' >&2
     return 1
   }
 
@@ -170,7 +170,7 @@ modify_entry_data() {
 
   local new_data_clean
   new_data_clean="$(trim_whitespaces "$new_data")" || {
-    printf 'Error: new data is empty or contains only whitespaces'
+    printf 'Error: new data is empty or contains only whitespaces\n' >&2
     return 1
   }
 

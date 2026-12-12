@@ -25,8 +25,7 @@ add_dir() {
     if [[ -n "$kernel_marker" ]]; then
       local kernel_dir
       kernel_dir="$(get_name "$(dirname -- "$kernel_marker")")"
-      printf 'Error: %s is already marked as KERNEL_DIR. Use set-kernel-dir to change KERNEL_DIR after creating the new directory\n' \
-        "$kernel_dir" >&2
+      printf 'Error: %s is already marked as KERNEL_DIR. Use set-kernel-dir to change KERNEL_DIR after creating the new directory\n' "$kernel_dir" >&2
       return 1
     fi
   fi
