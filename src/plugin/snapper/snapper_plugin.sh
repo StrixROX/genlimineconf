@@ -23,7 +23,7 @@ ACTION="${1:-}"
 SUBVOLUME="${2:-}"
 SNAP_ID="${4:-}"
 
-[[ -x "@BIN_DIR@/genlimineconf" ]] && exit 0
+[[ -x "@BIN_DIR@/genlimineconf" ]] || exit 0
 
 # Only act on the root subvolume
 [[ "$SUBVOLUME" != "/" ]] && exit 0
