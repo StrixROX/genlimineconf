@@ -126,10 +126,12 @@ update_config() {
     limine_conf="$DEFAULT_LIMINE_CONF_PATH"
   fi
 
+  local global_options
   local all_entries
-  all_entries="$(parse_all_nodes)"
+  global_options="$(show_options)" || return 1
+  all_entries="$(parse_all_nodes)" || return 1
 
-  local new_content="$(printf '%s\n\n%s\n\n%s\n' "$sep_start" "$all_entries" "$sep_end")"
+  local new_content="$(printf '%s\n\n%s\n\n%s\n\n%s\n' "$sep_start" "$global_options" "$all_entries" "$sep_end")"
 
   if [[ -e "$limine_conf" ]]; then
     [[ -r "$limine_conf" ]] || {
@@ -138,7 +140,7 @@ update_config() {
     }
 
     local content
-    content="$(cat -- "$limine_conf")"
+    content="$(cat -- "$limine_conf")" || return 1
 
     if grep -Fxq "$sep_start" "$limine_conf" && grep -Fxq "$sep_end" "$limine_conf"; then
       local pre
@@ -196,7 +198,7 @@ show_options() {
   fi
 
   if [[ ! -r "$conf_file" ]]; then
-    printf 'Error: global options file is not readable: %s\n' "$conf_file" >&2
+    printf 'Error: unable to read global options file: %s\n' "$conf_file" >&2
     return 1
   fi
 
