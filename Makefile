@@ -3,7 +3,7 @@ LIB_DIR         ?= /usr/libexec/genlimineconf/lib
 CLI_DIR         ?= /usr/libexec/genlimineconf/cli
 CMD_DIR         ?= /usr/libexec/genlimineconf/cmd
 CONF_DIR        ?= /etc/genlimineconf
-ENTRIES_DIR     ?= /var/lib/genlimineconf
+ENTRIES_DIR     ?= /var/lib/genlimineconf/-1\#root
 DEFAULT_LIMINE_CONF_PATH ?= /boot/limine.conf
 LOCK_FILE       ?= /run/lock/genlimineconf.lock
 

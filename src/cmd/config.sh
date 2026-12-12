@@ -18,7 +18,7 @@ generate_entry() {
   local name
 
   spaces="$(printf '%*s' "$depth")"
-  slashes="$(printf '%*s' "$(( depth+1 ))" | tr ' ' '/')"
+  slashes="$(printf '%*s' "$depth" | tr ' ' '/')"
   name="$(get_name "$path")"
 
   if [[ "$is_kernel" -eq 1 ]]; then
