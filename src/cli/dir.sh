@@ -30,7 +30,7 @@ cli_add_dir() {
     return 1
   fi
   if [[ -z "$dir_name" && "$is_kernel" -eq 1 ]]; then
-    dir_name="$(default_os_name)"
+    dir_name="$(default_os_pretty_name)"
   fi
   [[ -n "$dir_name" ]] || { usage_add_dir >&2; return 1; }
 

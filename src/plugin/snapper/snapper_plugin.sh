@@ -135,9 +135,9 @@ case "$ACTION" in
     local entry_name
     entry_name="$(
       genlimineconf list-dir "$DIR_NAME" \
-        | grep -E "^[0-9]+:\s*${SNAP_ID}\s*\|" \
+        | grep -e "^[0-9]+:\s*${SNAP_ID}\s*\|" \
         | head -n1 \
-        | sed -E 's/^[0-9]+:\s*//'
+        | sed -e 's/^[0-9]+:\s*//'
     )"
 
     if [[ -n "$entry_name" ]]; then

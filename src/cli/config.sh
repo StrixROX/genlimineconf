@@ -5,6 +5,21 @@ CMD_DIR="${CMD_DIR:-@CMD_DIR@}"
 
 source "$CMD_DIR/config.sh"
 
+cli_init() {
+  local OPTIND=1 opt
+  while getopts ":h" opt; do
+    case "$opt" in
+      h) usage_init; return 0 ;;
+      \?|:) usage_init >&2; return 1 ;;
+    esac
+  done
+  shift $((OPTIND - 1))
+
+  [[ $# -eq 0 ]] || { usage_init >&2; return 1; }
+
+  init_config
+}
+
 cli_update() {
   local OPTIND=1 opt dry_run=0
   while getopts ":hn" opt; do

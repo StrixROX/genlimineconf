@@ -10,7 +10,18 @@ is_int() {
 
 default_os_name() {
   if [[ -r /etc/os-release ]]; then
+    sed -n 's/^NAME=["'\'']\?\([^"'\'']*\)["'\'']\?$/\1/p' /etc/os-release | head -n1
+  else
+    printf 'Linux\n'
+  fi
+}
+
+
+default_os_pretty_name() {
+  if [[ -r /etc/os-release ]]; then
     sed -n 's/^PRETTY_NAME=["'\'']\?\([^"'\'']*\)["'\'']\?$/\1/p' /etc/os-release | head -n1
+  else
+    printf 'Linux\n'
   fi
 }
 
@@ -145,40 +156,6 @@ update_max_id() {
   printf '%d' "$new_id" > "$max_id_file"
 }
 
-# TODO: make obsolete
-get_id() {
-  local target="$1"
-
-  local is_dir="0"
-
-  if [[ -d "$target" ]]; then
-    is_dir="1"
-  fi
-
-  local target_id=""
-  if [[ "$is_dir" -eq 1 ]]; then
-    local id_file
-    id_file="$(find "$target" -type f -name ".id_*" -print -quit)"
-
-    if [[ -n "$id_file" ]]; then
-      local id_file_name
-      id_file_name="$(basename -- "$id_file")"
-
-      target_id="${id_file_name#.id_}"
-    fi
-  elif [[ -r "$target" ]]; then
-    local base_name
-    base_name="$(basename -- "$target")"
-    target_id="${base_name%#*}"
-  fi
-
-  if [[ -z "$target_id" ]] || ! is_int "$target_id"; then
-    return 1
-  fi
-
-  printf '%d\n' "$target_id"
-}
-
 get_name() {
   local target="$1"
 
@@ -244,20 +221,20 @@ get_limine_conf_path() {
     '/EFI/limine'
   )
 
-  local search_paths=("${efi_paths[@]}" "${universal_paths[@]}")
+  local search_paths=("${universal_paths[@]}" "${efi_paths[@]}")
   local limine_conf=""
 
   local path
   for path in "${search_paths[@]}"; do
     local file="$path/$filename"
-    if [ -e "$file" ]; then
+    if [[ -e "$file" ]]; then
       limine_conf="$file"
       break
     fi
   done
 
   if [[ -z "$limine_conf" ]]; then
-    printf 'Error: limine.conf not found' >&2
+    printf 'Error: unable to find limine.conf. Create an empty limine.conf as per your system configuration before trying again\n' >&2
     return 1
   fi
 

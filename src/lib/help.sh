@@ -11,6 +11,7 @@ OPTIONS:
   -h        Print this help message and exit
 
 SUBCOMMANDS:
+  init              Initialise genlimineconf
   update            Update limine configuration
   add-dir           Add a new directory. If neither -P nor -p is passed, directory is added at root level
   remove-dir        Remove a directory
@@ -23,6 +24,17 @@ SUBCOMMANDS:
   rename-entry      Rename an entry
   update-entry      Update locally assignable options for an entry
   show-options      List global Limine options defined in /etc/genlimineconf/global_options.conf
+EOF
+}
+
+usage_init() {
+  cat <<'EOF'
+Usage: genlimineconf init [OPTIONS]
+
+Use to initialise genlimineconf. Creates a default KERNEL_DIR (not created if it already exists), removes any existing entries from it, automatically adds entries for detected kernels, and updates limine.conf
+
+OPTIONS:
+  -h        Print this help message and exit
 EOF
 }
 

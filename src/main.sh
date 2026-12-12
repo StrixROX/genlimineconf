@@ -26,6 +26,7 @@ main() {
   shift
 
   case "$cmd" in
+    init)            with_lock -x cli_init "$@" ;;
     update)          with_lock -x cli_update "$@" ;;
     add-dir)         with_lock -x cli_add_dir "$@" ;;
     remove-dir)      with_lock -x cli_remove_dir "$@" ;;
