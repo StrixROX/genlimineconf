@@ -4,20 +4,24 @@ CLI_DIR         ?= /usr/libexec/genlimineconf/cli
 CMD_DIR         ?= /usr/libexec/genlimineconf/cmd
 CONF_DIR        ?= /etc/genlimineconf
 ENTRIES_DIR     ?= /var/lib/genlimineconf/-1\#root
-DEFAULT_LIMINE_CONF_PATH ?= /boot/limine.conf
+TEMPLATE_DIR    ?= /etc/genlimineconf/templates
+KERNELHOOK_DIR  ?= /etc/kernel.d
 LOCK_FILE       ?= /run/lock/genlimineconf.lock
+DEFAULT_LIMINE_CONF_PATH ?= /boot/limine.conf
 
 DESTDIR         ?=
 
 -include config.mk
 
-SUBST = sed -e 's|@LIB_DIR@|$(LIB_DIR)|g' \
+SUBST = sed -e 's|@BIN_DIR@|$(BIN_DIR)|g' \
+            -e 's|@LIB_DIR@|$(LIB_DIR)|g' \
             -e 's|@CLI_DIR@|$(CLI_DIR)|g' \
             -e 's|@CMD_DIR@|$(CMD_DIR)|g' \
-            -e 's|@LOCK_FILE@|$(LOCK_FILE)|g' \
+            -e 's|@CONF_DIR@|$(CONF_DIR)|g' \
             -e 's|@ENTRIES_DIR@|$(ENTRIES_DIR)|g' \
-            -e 's|@BIN_DIR@|$(BIN_DIR)|g' \
-            -e 's|@CONF_DIR@|$(CONF_DIR)|g'
+            -e 's|@TEMPLATE_DIR@|$(TEMPLATE_DIR)|g' \
+            -e 's|@LOCK_FILE@|$(LOCK_FILE)|g' \
+            -e 's|@DEFAULT_LIMINE_CONF_PATH@|$(DEFAULT_LIMINE_CONF_PATH)|g'
 
 LIB_SRC := $(wildcard src/lib/*.sh)
 LIB_OUT := $(patsubst src/lib/%,dist$(LIB_DIR)/%,$(LIB_SRC))
@@ -28,13 +32,19 @@ CLI_OUT := $(patsubst src/cli/%,dist$(CLI_DIR)/%,$(CLI_SRC))
 CMD_SRC := $(wildcard src/cmd/*.sh)
 CMD_OUT := $(patsubst src/cmd/%,dist$(CMD_DIR)/%,$(CMD_SRC))
 
+TEMPLATE_SRC := $(wildcard static/template/*.in)
+TEMPLATE_OUT := $(patsubst static/template/%,dist$(TEMPLATE_DIR)/%,$(TEMPLATE_SRC))
+
+HOOK_INSTALL_OUT := dist$(KERNELHOOK_DIR)/post-install/70-genlimineconf
+HOOK_REMOVE_OUT  := dist$(KERNELHOOK_DIR)/post-remove/70-genlimineconf
+
 ENTRIES_OUT := dist$(ENTRIES_DIR)
 MAIN_OUT    := dist$(BIN_DIR)/genlimineconf
 CONF_OUT    := dist$(CONF_DIR)/global-options.conf
 
 .PHONY: all clean install uninstall
 
-all: $(MAIN_OUT) $(LIB_OUT) $(CLI_OUT) $(CMD_OUT) $(CONF_OUT) $(ENTRIES_OUT)
+all: $(MAIN_OUT) $(LIB_OUT) $(CLI_OUT) $(CMD_OUT) $(CONF_OUT) $(ENTRIES_OUT) $(TEMPLATE_OUT) $(HOOK_INSTALL_OUT) $(HOOK_REMOVE_OUT)
 
 $(MAIN_OUT): src/main.sh
 	@mkdir -p $(dir $@)
@@ -56,10 +66,25 @@ dist$(CMD_DIR)/%.sh: src/cmd/%.sh
 	$(SUBST) $< > $@
 	chmod 644 $@
 
+dist$(TEMPLATE_DIR)/%.in: static/template/%.in
+	@mkdir -p $(dir $@)
+	$(SUBST) $< > $@
+	chmod 644 $@
+
 $(ENTRIES_OUT):
 	install -d $@
 
-$(CONF_OUT): static/global_options.conf.default
+$(HOOK_INSTALL_OUT): src/hook/xbps/kernel/post_install.sh
+	@mkdir -p $(dir $@)
+	$(SUBST) $< > $@
+	chmod 755 $@
+
+$(HOOK_REMOVE_OUT): src/hook/xbps/kernel/post_remove.sh
+	@mkdir -p $(dir $@)
+	$(SUBST) $< > $@
+	chmod 755 $@
+
+$(CONF_OUT): static/global-options.conf.default
 	@mkdir -p $(dir $@)
 	$(SUBST) $< > $@
 	chmod 644 $@
@@ -80,3 +105,4 @@ uninstall:
 	rm -rfv "$(DESTDIR)$(CMD_DIR)"
 	rm -rfv "$(DESTDIR)$(LIB_DIR)"
 	rm -rfv "$(DESTDIR)$(ENTRIES_DIR)"
+	rm -rfv "$(DESTDIR)$(TEMPLATE_DIR)"

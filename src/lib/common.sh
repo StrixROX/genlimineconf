@@ -10,7 +10,7 @@ is_int() {
 
 default_os_name() {
   if [[ -r /etc/os-release ]]; then
-    sed -n 's/^NAME=["'\'']\?\([^"'\'']*\)["'\'']\?$/\1/p' /etc/os-release | head -n1
+    sed -n 's/^PRETTY_NAME=["'\'']\?\([^"'\'']*\)["'\'']\?$/\1/p' /etc/os-release | head -n1
   fi
 }
 

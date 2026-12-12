@@ -45,7 +45,7 @@ Usage: genlimineconf add-dir [OPTIONS] [DIR_NAME]
 Add a new directory. If neither -P nor -p is passed, directory is added at root level
 
 POSITIONALS:
-  DIR_NAME  Name of the directory. Required unless -k is passed, in which case it defaults to NAME in /etc/os-release. Not created if a directory with the same name already exists in the target scope (parent or root)
+  DIR_NAME  Name of the directory. Required unless -k is passed, in which case it defaults to PRETTY_NAME in /etc/os-release. Not created if a directory with the same name already exists in the target scope (parent or root)
 
 OPTIONS:
   -h        Print this help message and exit

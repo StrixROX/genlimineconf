@@ -1,0 +1,5 @@
+comment: Kernel version: @VERSION@
+protocol: linux
+kernel_path: boot():/vmlinuz-@VERSION@
+module_path: boot():/initramfs-@VERSION@.img
+cmdline: quiet loglevel=3
