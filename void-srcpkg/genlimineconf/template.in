@@ -8,8 +8,18 @@ maintainer="StrixROX"
 license="GPL-3.0-or-later"
 homepage="https://github.com/StrixROX/genlimineconf"
 changelog="https://github.com/StrixROX/genlimineconf/releases"
-hostmakedepends="make"
-depends="bash"
+hostmakedepends=(
+  'make'
+  'sed'
+)
+depends=(
+  'bash'
+  'coreutils'
+  'findutils'
+  'util-linux'
+  'grep'
+  'sed'
+)
 distfiles="https://github.com/StrixROX/genlimineconf/archive/refs/tags/v${version}.tar.gz"
 checksum="@CHECKSUM@"
 conf_files="/etc/genlimineconf/limine.conf.d/options.conf"

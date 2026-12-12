@@ -1,11 +1,12 @@
-BIN_DIR         ?= /usr/local/bin
-LIB_DIR         ?= /usr/libexec/genlimineconf/lib
-CLI_DIR         ?= /usr/libexec/genlimineconf/cli
-CMD_DIR         ?= /usr/libexec/genlimineconf/cmd
+PREFIX          ?= /usr
+BIN_DIR         ?= $(PREFIX)/bin
+LIB_DIR         ?= $(PREFIX)/libexec/genlimineconf/lib
+CLI_DIR         ?= $(PREFIX)/libexec/genlimineconf/cli
+CMD_DIR         ?= $(PREFIX)/libexec/genlimineconf/cmd
 CONF_DIR        ?= /etc/genlimineconf
-ENTRIES_DIR     ?= /var/lib/genlimineconf/-1\#root
 TEMPLATE_DIR    ?= /etc/genlimineconf/templates
 KERNELHOOK_DIR  ?= /etc/kernel.d
+ENTRIES_DIR     ?= /var/lib/genlimineconf/-1\#root
 LOCK_FILE       ?= /run/lock/genlimineconf.lock
 DEFAULT_LIMINE_CONF_PATH ?= /boot/limine.conf
 
