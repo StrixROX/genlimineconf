@@ -27,6 +27,23 @@ with_lock() {
   )
 }
 
+trim_whitespaces() {
+  local str="$1"
+  local trimmed=""
+
+  local prev_extglob="$(shopt -p extglob)"
+
+  shopt -s extglob
+  trimmed="${str##+([[:space:]])}"
+  trimmed="${trimmed%%+([[:space:]])}"
+
+  [[ "$prev_extglob" == *" -s "* ]] && shopt -s extglob || shopt -u extglob
+
+  [[ -n "$trimmed" ]] || return 1
+
+  printf '%s\n' "$trimmed"
+}
+
 get_dir() {
   local kernel="${1:-0}"
   local dir_id="$2"

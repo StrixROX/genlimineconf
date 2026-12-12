@@ -27,8 +27,14 @@ add_entry() {
     return 1
   fi
 
+  local entry_data_clean
+  entry_data_clean="$(trim_whitespaces "$entry_data")" || {
+    printf 'Error: entry data is empty or contains only whitespaces'
+    return 1
+  }
+
   touch -- "$new_entry"
-  printf '%s' "$entry_data" > "$new_entry"
+  printf '%s' "$entry_data_clean" > "$new_entry"
 
   update_max_id "$new_id"
 }
@@ -162,5 +168,11 @@ modify_entry_data() {
     target_entry="$(get_entry "" "$target" "$parent_dir")" || return 1
   fi
 
-  printf '%s' "$new_data" > "$target_entry"
+  local new_data_clean
+  new_data_clean="$(trim_whitespaces "$new_data")" || {
+    printf 'Error: new data is empty or contains only whitespaces'
+    return 1
+  }
+
+  printf '%s' "$new_data_clean" > "$target_entry"
 }
