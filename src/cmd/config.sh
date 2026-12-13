@@ -138,6 +138,7 @@ init_config() {
     local entry_data=""
 
     local version
+    version="$(basename -- "$kernel" | sed -e "s|^vmlinuz-||g")"
 
     entry_name="${name} ${version}"
     entry_data="$(parse_template "$version")"
