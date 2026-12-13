@@ -122,10 +122,15 @@ clean:
 	rm -rf dist
 
 install: all
-	@if [ -d "$(DESTDIR)$(CONF_DIR)" ] && [ -n "$$(ls -A "$(DESTDIR)$(CONF_DIR)" 2>/dev/null)" ]; then \
-		rm -rf "dist$(CONF_DIR)"; \
-	fi
-	cp -rn dist/. "$(DESTDIR)/"
+	@mkdir -p "$(DESTDIR)/"
+	@for p in dist/*; do \
+		[ -e "$$p" ] || continue; \
+		base=$$(basename "$$p"); \
+		if [ "$$p" = "dist$(CONF_DIR)" ] && [ -d "$(DESTDIR)$(CONF_DIR)" ] && [ -n "$$(ls -A "$(DESTDIR)$(CONF_DIR)" 2>/dev/null)" ]; then \
+			continue; \
+		fi; \
+		cp -r "$$p/." "$(DESTDIR)/$$base/" 2>/dev/null || cp -r "$$p" "$(DESTDIR)/"; \
+	done
 
 uninstall:
 	rm -fv "$(DESTDIR)$(BIN_DIR)/genlimineconf"
