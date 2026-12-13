@@ -16,7 +16,7 @@ run_hooks() {
   shopt -s nullglob
 
   local scripts
-  LC_ALL=C scripts=("$dir"/*)
+  LC_ALL=C scripts=("$dir"/*.sh)
 
   [[ "$old_nullglob" == *" -u "* ]] && shopt -u nullglob || shopt -s nullglob
 
