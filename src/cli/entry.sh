@@ -39,7 +39,7 @@ cli_add_entry() {
   fi
   [[ -n "$entry_name" && -n "$entry_data" ]] || { usage_add_entry >&2; return 1; }
 
-  add_entry "$is_kernel" "$parent_id" "$parent_name" "$t_updated" "$entry_name" "$entry_data" && update_config 0
+  add_entry "$is_kernel" "$parent_id" "$parent_name" "$t_updated" "$entry_name" "$entry_data" && cli_update
 }
 
 cli_remove_entry() {
@@ -80,7 +80,7 @@ cli_remove_entry() {
   fi
   [[ -n "$target" ]] || { usage_remove_entry >&2; return 1; }
 
-  remove_entry "$is_id" "$is_kernel" "$parent_id" "$parent_name" "$t_updated" "$target" && update_config 0
+  remove_entry "$is_id" "$is_kernel" "$parent_id" "$parent_name" "$t_updated" "$target" && cli_update
 }
 
 cli_show_entry() {
@@ -157,7 +157,7 @@ cli_rename_entry() {
   fi
   [[ -n "$new_name" ]] || { usage_rename_entry >&2; return 1; }
 
-  rename_entry "$is_id" "$is_kernel" "$parent_id" "$parent_name" "$t_updated" "$old_target" "$new_name" && update_config 0
+  rename_entry "$is_id" "$is_kernel" "$parent_id" "$parent_name" "$t_updated" "$old_target" "$new_name" && cli_update
 }
 
 cli_update_entry() {
@@ -193,5 +193,5 @@ cli_update_entry() {
   fi
   [[ -n "$target" && -n "$new_data" ]] || { usage_modify_entry_data >&2; return 1; }
 
-  modify_entry_data "$is_id" "$is_kernel" "$parent_id" "$parent_name" "$target" "$new_data" && update_config 0
+  modify_entry_data "$is_id" "$is_kernel" "$parent_id" "$parent_name" "$target" "$new_data" && cli_update
 }

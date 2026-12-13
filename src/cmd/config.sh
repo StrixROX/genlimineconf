@@ -148,8 +148,6 @@ init_config() {
     cli_add_entry -k "$entry_name" "$entry_data" || continue
   done < <(printf '%s\n' "$kernels")
 
-  cli_update || return 1
-
   printf 'Generated %s:\n\n' "$limine_conf_path"
   cat -- "$limine_conf_path"
 }

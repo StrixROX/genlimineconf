@@ -67,7 +67,7 @@ cli_remove_dir() {
   fi
   [[ -n "$target" ]] || { usage_remove_dir >&2; return 1; }
 
-  remove_dir "$is_id" "$parent_id" "$parent_name" "$target" && update_config 0
+  remove_dir "$is_id" "$parent_id" "$parent_name" "$target" && cli_update
 }
 
 cli_list_dir() {
@@ -134,7 +134,7 @@ cli_rename_dir() {
   fi
   [[ -n "$new_name" ]] || { usage_rename_dir >&2; return 1; }
 
-  rename_dir "$is_id" "$parent_id" "$parent_name" "$old_target" "$new_name" && update_config 0
+  rename_dir "$is_id" "$parent_id" "$parent_name" "$old_target" "$new_name" && cli_update
 }
 
 cli_set_kernel_dir() {
