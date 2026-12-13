@@ -8,7 +8,7 @@ PKGNAME="$1"
 VERSION="$2"
 
 genlimineconf="@BIN_DIR@/genlimineconf"
-template="@TEMPLATE_DIR@/kernel-hook-entry.in"
+template="@TEMPLATE_DIR@/kernel-entry.in"
 
 if [ ! -x "$genlimineconf" ]; then
   exit 0

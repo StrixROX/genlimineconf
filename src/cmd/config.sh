@@ -7,7 +7,7 @@ DEFAULT_LIMINE_CONF_PATH="${DEFAULT_LIMINE_CONF_PATH:-@DEFAULT_LIMINE_CONF_PATH@
 TEMPLATE_DIR="${TEMPLATE_DIR:-@TEMPLATE_DIR@}"
 
 parse_template() {
-  local template="$TEMPLATE_DIR/kernel-hook-entry.in"
+  local template="$TEMPLATE_DIR/kernel-entry.in"
   local version="$1"
 
   sed -e "s|@VERSION@|${version}|g" "$template"
