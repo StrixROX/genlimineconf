@@ -83,8 +83,8 @@ cli_list_dir() {
   done
   shift $((OPTIND - 1))
 
-  [[ $# -eq 1 ]] || { usage_list_dir >&2; return 1; }
-  target="$1"
+  [[ $# -le 1 ]] || { usage_list_dir >&2; return 1; }
+  target="${1:-}"
 
   if [[ -n "$parent_id" && -n "$parent_name" ]]; then
     usage_list_dir >&2
@@ -98,7 +98,16 @@ cli_list_dir() {
     usage_list_dir >&2
     return 1
   fi
-  [[ -n "$target" ]] || { usage_list_dir >&2; return 1; }
+
+  local has_opts=0
+  if [[ "$is_id" -ne 0 || -n "$parent_id" || -n "$parent_name" ]]; then
+    has_opts=1
+  fi
+
+  [[ -n "$target" ]] || [[ -z "$target" && "$has_opts" -eq 0 ]] || {
+    usage_list_dir >&2
+    return 1
+  }
 
   list_dir "$is_id" "$parent_id" "$parent_name" "$target"
 }

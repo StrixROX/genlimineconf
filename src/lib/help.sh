@@ -13,16 +13,19 @@ OPTIONS:
 SUBCOMMANDS:
   init              Initialise genlimineconf
   update            Update limine configuration
+
   add-dir           Add a new directory. If neither -P nor -p is passed, directory is added at root level
   remove-dir        Remove a directory
   list-dir          List directory contents
   rename-dir        Rename a directory
   set-kernel-dir    Mark a directory as KERNEL_DIR
+
   add-entry         Add an entry. If neither -k, nor -P, nor -p is passed, entry is added at root level
   remove-entry      Remove an entry. If neither -k, nor -P, nor -p is passed, entry is removed from root level
   show-entry        Show entry info and content
   rename-entry      Rename an entry
   update-entry      Update locally assignable options for an entry
+
   show-options      List global Limine options defined in /etc/genlimineconf/global_options.conf
 EOF
 }
@@ -86,12 +89,12 @@ EOF
 
 usage_list_dir() {
   cat <<'EOF'
-Usage: genlimineconf list-dir [OPTIONS] DIR
+Usage: genlimineconf list-dir [OPTIONS] [DIR]
 
-List directory contents
+List directory contents. If no arguments are passed, lists the root-level directories
 
 POSITIONALS:
-  DIR       Directory ID if -i is passed; otherwise directory name (at root level unless -P or -p is passed)
+  DIR       Directory ID if -i is passed; otherwise directory name (at root level unless -P or -p is passed). Required, except when running without any options
 
 OPTIONS:
   -h        Print this help message and exit
