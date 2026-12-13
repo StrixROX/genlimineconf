@@ -13,9 +13,7 @@ set -euo pipefail
 ###
 
 DIR_NAME="Snapshots" # name of snapshots directory in genlimineconf
-BOOT_PART_MOUNT="/boot" # where boot partition is mounted
-KERNEL_DIR="" # (relative to BOOT_PART_MOUNT) where kernel and initramfs image are stored. See `get_entry_data()` function below.
-KERNEL_CMDLINE="rw quiet loglevel=3" # kernel command line args to be passed to snapshot entries other than subvol. `See get_entry_data()` function below.
+TEMPLATE_DIR="@TEMPLATE_DIR@" # template for entry data. See parse_template() and get_entry_data() below
 
 ###
 
@@ -46,6 +44,23 @@ log_dbg() {
   logger -t "genlimineconf-snapper-plugin" -p debug "$msg"
 }
 
+parse_template() {
+  local template="$TEMPLATE_DIR/kernel-entry.in"
+  local version="$1"
+
+  local out
+  out="$(sed -e "s|@VERSION@|${version}|g" "$template" 2>&1)"
+
+  [[ "$?" -eq 0 ]] || {
+    log_err "parse_template(): failed to parse ${template}: ${out}"
+    return 1
+  }
+
+  printf '%s\n' "$out"
+
+  log_dbg "parse_template(): parsed: $template"
+}
+
 # Extract <field> text from snapshot metadata xml
 get_metadata() {
   local xml="/.snapshots/$SNAP_ID/info.xml"
@@ -70,49 +85,38 @@ get_entry_name() {
   local snap_date
   local entry_name
 
-  snap_date="$(get_metadata "date")" || return 1
+  snap_date="$(get_metadata 'date')" || return 1
   entry_name="$SNAP_ID | $snap_date"
 
   log_dbg "get_entry_name(): Generated entry_name: '$entry_name'"
 
   printf '%s\n' "$entry_name"
-} # The entry name should be idempotent
+} # The entry name must be idempotent
 
 # Configure this function as desired
 get_entry_data() {
   local kernel_version
-  local kernel_file_path
+  local snap_desc
+  local parsed_template
 
   kernel_version="$(uname -r)"
-
-  kernel_file_path="${BOOT_PART_MOUNT}${KERNEL_DIR}/vmlinuz-${kernel_version}"
-  if [[ ! -e "$kernel_file_path" ]]; then
-    log_err "get_entry_data(): Could not find kernel at '$kernel_file_path' while attempting to update Limine configuration for snapshot #$SNAP_ID. Skipping."
-    exit 1
-  fi
-  local initramfs_file_path="${BOOT_PART_MOUNT}${KERNEL_DIR}/initramfs-${kernel_version}.img"
-  if [[ ! -e "$initramfs_file_path" ]]; then
-    log_err "get_entry_data(): Could not find initramfs at '$initramfs_file_path' while attempting to update Limine configuration for snapshot #$SNAP_ID. Skipping."
-    exit 1
-  fi
-
-  # Start reading here
-  local snap_desc
-  snap_desc="$(get_metadata description)" || return 1
-
-  local options
-  options=(
-    "comment: $snap_desc"
-    "protocol: linux"
-    "kernel_path: boot():${KERNEL_DIR}/vmlinuz-${kernel_version}"
-    "module_path: boot():${KERNEL_DIR}/initramfs-${kernel_version}.img"
-    "cmdline: $KERNEL_CMDLINE rootflags=subvol=.snapshots/$SNAP_ID/snapshot"
-  )
+  snap_desc="$(get_metadata 'description')" || return 1
+  parsed_template=$(parse_template "$kernel_version") || return 1
 
   local entry_data
-  entry_data="$(printf '%s\n' "${options[@]}")"
+  entry_data+="comment: ${snap_desc}"
 
-  log_dbg "get_entry_data(): Generated entry_data: '$entry_data'"
+  local line
+  while IFS=$'\n' read -r line || [[ -n "$line" ]]; do
+    entry_data+=$'\n'
+    if [[ "$line" == *cmdline* ]]; then
+      entry_data+="${line} rootflags=subvol=.snapshots/${SNAP_ID}/snapshot"
+    else
+      entry_data+="${line}"
+    fi
+  done < <(printf '%s\n' "$parsed_template")
+
+  log_dbg "get_entry_data(): Generated entry_data:\n$entry_data"
 
   printf '%s\n' "$entry_data"
 }
