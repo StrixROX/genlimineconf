@@ -4,6 +4,14 @@ set -euo pipefail
 CONF_DIR="${CONF_DIR:-@CONF_DIR@}"
 ENTRIES_DIR="${ENTRIES_DIR:-@ENTRIES_DIR@}"
 DEFAULT_LIMINE_CONF_PATH="${DEFAULT_LIMINE_CONF_PATH:-@DEFAULT_LIMINE_CONF_PATH@}"
+TEMPLATE_DIR="${TEMPLATE_DIR:-@TEMPLATE_DIR@}"
+
+parse_template() {
+  local template="$TEMPLATE_DIR/kernel-hook-entry.in"
+  local version="$1"
+
+  sed -e "s|@VERSION@|${version}|g" "$template"
+}
 
 generate_entry() {
   local is_dir="$1"
@@ -130,22 +138,9 @@ init_config() {
     local entry_data=""
 
     local version
-    local kernel_path
-    local module_path
 
-    version="$(basename -- "$kernel" | sed -e "s|^vmlinuz-||g")"
     entry_name="${name} ${version}"
-
-    kernel_path="$(sed -e "s|^${boot_dir}||g" <<< "$kernel")" || continue
-    module_path="$(dirname -- "$kernel_path")initramfs-$version.img"
-    options=(
-      "comment: Kernel version: $version"
-      "protocol: linux"
-      "kernel_path: boot():$kernel_path"
-      "module_path: boot():$module_path"
-      "cmdline: rw quiet loglevel=3"
-    )
-    entry_data="$(printf '%s\n' "${options[@]}")"
+    entry_data="$(parse_template "$version")"
 
     [[ -z "$entry_name" || -z "$entry_data" ]] && continue
 
@@ -154,8 +149,8 @@ init_config() {
 
   cli_update || return 1
 
-  printf 'limine.conf generated\n\n'
-  cli_update -n
+  printf 'Generated %s:\n\n' "$limine_conf_path"
+  cat -- "$limine_conf_path"
 }
 
 update_config() {
