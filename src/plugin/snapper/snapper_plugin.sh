@@ -104,17 +104,40 @@ get_entry_data() {
   parsed_template=$(parse_template "$kernel_version") || return 1
 
   local entry_data
-  entry_data+="comment: ${snap_desc}"
+  entry_data="comment: ${snap_desc}"
 
   local line
-  while IFS=$'\n' read -r line || [[ -n "$line" ]]; do
+  local is_cmdline_added=0
+  while IFS=$'\n' read -r line; do
     entry_data+=$'\n'
-    if [[ "$line" == *cmdline* ]]; then
-      entry_data+="${line} rootflags=subvol=.snapshots/${SNAP_ID}/snapshot"
+    if [[ "$line" == cmdline* ]]; then
+      # thank you gemini for tolerating me till the end
+      # and props to regex101.com
+      # i proudly present to thee this abomination
+      # which is, in my humble opinion, the greatest
+      # piece of regex i have ever written
+      #
+      # it just puts subvol=./snapshots/${SNAP_ID}/snapshot
+      # into the cmdline without touching anything
+      # else already there.
+      entry_data+="$(printf '%s\n' "$line" | sed -E \
+        -e "s|(subvol=)[^,[:space:]]*|\1.snapshots/${SNAP_ID}/snapshot|; t end" \
+        -e "s|(rootflags=)([^,[:space:]]+)|\1subvol=.snapshots/${SNAP_ID}/snapshot,\2|; t end" \
+        -e "s|(rootflags=)|\1subvol=.snapshots/${SNAP_ID}/snapshot|; t end" \
+        -e "s|(^cmdline:)|\1 rootflags=subvol=.snapshots/${SNAP_ID}/snapshot|; t end" \
+        -e ":end"
+      )"
+      is_cmdline_added=1
     else
-      entry_data+="${line}"
+      entry_data+="$line"
     fi
+
   done < <(printf '%s\n' "$parsed_template")
+
+  if [[ "$is_cmdline_added" -eq 0 ]]; then
+    entry_data+=$'\n'
+    entry_data+="cmdline: rootflags=subvol=.snapshots/${SNAP_ID}/snapshot"
+  fi
 
   log_dbg "get_entry_data(): Generated entry_data:\n$entry_data"
 
