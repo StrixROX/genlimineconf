@@ -4,7 +4,9 @@ LIB_DIR                   ?= $(PREFIX)/libexec/genlimineconf/lib
 CLI_DIR                   ?= $(PREFIX)/libexec/genlimineconf/cli
 CMD_DIR                   ?= $(PREFIX)/libexec/genlimineconf/cmd
 CONF_DIR                  ?= /etc/genlimineconf
-TEMPLATE_DIR              ?= /etc/genlimineconf/templates
+TEMPLATE_DIR              ?= $(CONF_DIR)/templates
+PRE_HOOKS_DIR             ?= $(CONF_DIR)/hooks/pre-update
+POST_HOOKS_DIR            ?= $(CONF_DIR)/hooks/post-update
 ENTRIES_DIR               ?= /var/lib/genlimineconf/-1\#root
 KERNELHOOK_DIR            ?= /etc/kernel.d
 KERNELHOOK_DIR_INSTALL    ?= $(KERNELHOOK_DIR)/post-install
@@ -24,6 +26,8 @@ SUBST = sed -e 's|@BIN_DIR@|$(BIN_DIR)|g' \
             -e 's|@CMD_DIR@|$(CMD_DIR)|g' \
             -e 's|@CONF_DIR@|$(CONF_DIR)|g' \
             -e 's|@ENTRIES_DIR@|$(ENTRIES_DIR)|g' \
+            -e 's|@PRE_HOOKS_DIR@|$(PRE_HOOKS_DIR)|g' \
+            -e 's|@POST_HOOKS_DIR@|$(POST_HOOKS_DIR)|g' \
             -e 's|@TEMPLATE_DIR@|$(TEMPLATE_DIR)|g' \
             -e 's|@LOCK_FILE@|$(LOCK_FILE)|g' \
             -e 's|@DEFAULT_LIMINE_CONF_PATH@|$(DEFAULT_LIMINE_CONF_PATH)|g'
@@ -45,13 +49,15 @@ HOOK_REMOVE_OUT  := dist$(KERNELHOOK_DIR_REMOVE)/70-genlimineconf
 HOOK_REMOVE_SNAPCLEAN_OUT := dist$(KERNELHOOK_DIR_REMOVE)/70-genlimineconf-snapper-plugin
 SNAPPER_PLUGIN_OUT := dist$(SNAPPER_PLUGIN_DIR)/70-genlimineconf-snapper-plugin
 
+PRE_HOOKS_OUT := dist$(PRE_HOOKS_DIR)
+POST_HOOKS_OUT := dist$(POST_HOOKS_DIR)
 ENTRIES_OUT := dist$(ENTRIES_DIR)
 MAIN_OUT    := dist$(BIN_DIR)/genlimineconf
 CONF_OUT    := dist$(CONF_DIR)/global-options.conf
 
 .PHONY: all clean install uninstall
 
-all: $(MAIN_OUT) $(LIB_OUT) $(CLI_OUT) $(CMD_OUT) $(CONF_OUT) $(ENTRIES_OUT) $(TEMPLATE_OUT) $(HOOK_INSTALL_OUT) $(HOOK_REMOVE_OUT) $(SNAPPER_PLUGIN_OUT) $(HOOK_REMOVE_SNAPCLEAN_OUT)
+all: $(MAIN_OUT) $(LIB_OUT) $(CLI_OUT) $(CMD_OUT) $(CONF_OUT) $(ENTRIES_OUT) $(TEMPLATE_OUT) $(HOOK_INSTALL_OUT) $(HOOK_REMOVE_OUT) $(SNAPPER_PLUGIN_OUT) $(HOOK_REMOVE_SNAPCLEAN_OUT) $(PRE_HOOKS_OUT) $(POST_HOOKS_OUT)
 
 $(MAIN_OUT): src/main.sh
 	@mkdir -p $(dir $@)
@@ -79,6 +85,12 @@ dist$(TEMPLATE_DIR)/%.in: static/template/%.in
 	chmod 644 $@
 
 $(ENTRIES_OUT):
+	install -d $@
+
+$(PRE_HOOKS_OUT):
+	install -d $@
+
+$(POST_HOOKS_OUT):
 	install -d $@
 
 $(HOOK_INSTALL_OUT): src/hook/xbps/kernel/post_install.sh
@@ -125,3 +137,5 @@ uninstall:
 	rm -fv "$(DESTDIR)$(KERNELHOOK_DIR_REMOVE)/70-genlimineconf"
 	rm -fv "$(DESTDIR)$(KERNELHOOK_DIR_REMOVE)/70-genlimineconf-snapper-plugin"
 	rm -fv "$(DESTDIR)$(SNAPPER_PLUGIN_DIR)/70-genlimineconf-snapper-plugin"
+	rmdir -v --ignore-fail-on-non-empty "$(DESTDIR)$(PRE_HOOKS_DIR)"
+	rmdir -v --ignore-fail-on-non-empty "$(DESTDIR)$(POST_HOOKS_DIR)"

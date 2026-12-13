@@ -172,7 +172,7 @@ update_config() {
 
   local global_options
   local all_entries
-  global_options="$(show_options)" || return 1
+  global_options="$(show_options 2>/dev/null || true)"
   all_entries="$(parse_all_nodes)" || return 1
 
   local new_content="$(printf '%s\n\n%s\n\n%s\n\n%s\n' "$sep_start" "$global_options" "$all_entries" "$sep_end")"

@@ -3,6 +3,7 @@ set -euo pipefail
 
 CMD_DIR="${CMD_DIR:-@CMD_DIR@}"
 
+source "$LIB_DIR/hook.sh"
 source "$CMD_DIR/config.sh"
 
 cli_init() {
@@ -33,7 +34,15 @@ cli_update() {
 
   [[ $# -eq 0 ]] || { usage_update >&2; return 1; }
 
-  update_config "$dry_run"
+  if [[ "$dry_run" -eq 0 ]]; then 
+    hook_pre_update || return 1
+  fi
+
+  update_config "$dry_run" || return 1
+
+  if [[ "$dry_run" -eq 0 ]]; then
+    hook_post_update || return 1
+  fi
 }
 
 cli_show_options() {

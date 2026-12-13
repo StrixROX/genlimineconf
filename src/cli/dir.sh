@@ -67,11 +67,12 @@ cli_remove_dir() {
   fi
   [[ -n "$target" ]] || { usage_remove_dir >&2; return 1; }
 
-  remove_dir "$is_id" "$parent_id" "$parent_name" "$target" && cli_update
+  remove_dir "$is_id" "$parent_id" "$parent_name" "$target" || return 1
+  cli_update || return 1
 }
 
 cli_list_dir() {
-  local OPTIND=1 opt is_id=0 parent_id="" parent_name="" target=""
+  local OPTIND=1 opt is_id=0 parent_id="" parent_name="" target="" has_opts=0
   while getopts ":hiP:p:" opt; do
     case "$opt" in
       h) usage_list_dir; return 0 ;;
@@ -99,11 +100,9 @@ cli_list_dir() {
     return 1
   fi
 
-  local has_opts=0
   if [[ "$is_id" -ne 0 || -n "$parent_id" || -n "$parent_name" ]]; then
     has_opts=1
   fi
-
   [[ -n "$target" ]] || [[ -z "$target" && "$has_opts" -eq 0 ]] || {
     usage_list_dir >&2
     return 1
@@ -143,7 +142,8 @@ cli_rename_dir() {
   fi
   [[ -n "$new_name" ]] || { usage_rename_dir >&2; return 1; }
 
-  rename_dir "$is_id" "$parent_id" "$parent_name" "$old_target" "$new_name" && cli_update
+  rename_dir "$is_id" "$parent_id" "$parent_name" "$old_target" "$new_name" || return 1
+  cli_update || return 1
 }
 
 cli_set_kernel_dir() {
