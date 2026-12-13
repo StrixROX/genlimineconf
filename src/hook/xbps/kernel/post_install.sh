@@ -23,8 +23,8 @@ default_os_name() {
 }
 
 parse_template() {
-  sed -e "s|@PKGNAME@|$PKGNAME|g" \
-      -e "s|@VERSION@|$VERSION|g" "$template"
+  sed -e "s|@PKGNAME@|${PKGNAME}|g" \
+      -e "s|@VERSION@|${VERSION}|g" "$template"
 }
 
 entry_name="$(default_os_name) ${VERSION}"

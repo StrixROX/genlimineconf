@@ -131,9 +131,9 @@ case "$ACTION" in
   delete-snapshot-post)
     entry_name="$(
       genlimineconf list-dir "$DIR_NAME" \
-        | grep -e "^[0-9]+:\s*${SNAP_ID}\s*\|" \
+        | grep -E "^[0-9]+:[[:space:]]*${SNAP_ID}[[:space:]]*\|" \
         | head -n1 \
-        | sed -e 's/^[0-9]+:\s*//'
+        | sed -E 's|^[0-9]+:[[:space:]]*||'
     )"
 
     if [[ -n "$entry_name" ]]; then

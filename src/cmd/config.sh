@@ -37,7 +37,7 @@ generate_entry() {
 
   if [[ ! "$is_dir" -eq 1 ]]; then
     local content
-    content="$(sed -e "s/^/$spaces/" "$path")"
+    content="$(sed -e "s|^|${spaces}|" "$path")"
     printf '%s\n' "$content"
   fi
 }
@@ -136,7 +136,7 @@ init_config() {
     version="$(basename -- "$kernel" | sed -e "s|^vmlinuz-||g")"
     entry_name="${name} ${version}"
 
-    kernel_path="$(sed -e "s|^"$boot_dir"||g" <<< "$kernel")" || continue
+    kernel_path="$(sed -e "s|^${boot_dir}||g" <<< "$kernel")" || continue
     module_path="$(dirname -- "$kernel_path")initramfs-$version.img"
     options=(
       "comment: Kernel version: $version"
