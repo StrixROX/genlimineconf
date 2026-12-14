@@ -159,7 +159,7 @@ update_config() {
     printf '[cmd::update_config]\n  dry_run: %d\n' "$dry_run"
   }
 
-  if ! get_dir "1" "" "" "" "" 1>/dev/null 2>&1; then
+  if ! get_dir "1" "" "" "" 1>/dev/null 2>&1; then
     printf 'Error: KERNEL_DIR not found. A directory must be marked as the KERNEL_DIR\n' >&2
     return 1
   fi
@@ -174,6 +174,9 @@ update_config() {
   local all_entries
   global_options="$(show_options 2>/dev/null || true)"
   all_entries="$(parse_all_nodes)" || return 1
+
+  global_options="$(inject_b2sum_hashes "$global_options")" || return 1
+  all_entries="$(inject_b2sum_hashes "$all_entries")" || return 1
 
   local new_content="$(printf '%s\n\n%s\n\n%s\n\n%s\n' "$sep_start" "$global_options" "$all_entries" "$sep_end")"
 
@@ -227,7 +230,7 @@ show_options() {
   local conf_file="$CONF_DIR/global-options.conf"
 
   if [[ ! -e "$conf_file" ]]; then
-    printf 'Error: global options file does not exist: %s\n' "$conf_file" >&2
+    printf 'Error: global options file not found: %s\n' "$conf_file" >&2
     return 1
   fi
 

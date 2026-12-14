@@ -28,10 +28,12 @@ add_entry() {
   fi
 
   local entry_data_clean
-  entry_data_clean="$(trim_whitespaces "$entry_data")" || {
+  entry_data_clean="$(trim_whitespaces "$entry_data")"
+
+  if [[ -z "$entry_data_clean" ]]; then
     printf 'Error: entry data is empty or contains only whitespaces\n' >&2
     return 1
-  }
+  fi
 
   touch -- "$new_entry"
   printf '%s' "$entry_data_clean" > "$new_entry"
@@ -169,10 +171,12 @@ modify_entry_data() {
   fi
 
   local new_data_clean
-  new_data_clean="$(trim_whitespaces "$new_data")" || {
+  new_data_clean="$(trim_whitespaces "$new_data")"
+
+  if [[ -z "$new_data_clean" ]]; then
     printf 'Error: new data is empty or contains only whitespaces\n' >&2
     return 1
-  }
+  fi
 
   printf '%s' "$new_data_clean" > "$target_entry"
 }
