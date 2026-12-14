@@ -8,14 +8,14 @@ TEMPLATE_DIR="${TEMPLATE_DIR:-@TEMPLATE_DIR@}"
 
 parse_template() {
   local template="$TEMPLATE_DIR/kernel-entry.in"
-  local version="$1"
+  local version="${1:-}"
 
   sed -e "s|@VERSION@|${version}|g" "$template"
 }
 
 generate_entry() {
   local is_dir="$1"
-  local is_kernel="$2"
+  local is_kernel_dir="$2"
   local depth="$3"
   local path="$4"
 
@@ -32,67 +32,73 @@ generate_entry() {
   id="$(get_id "$path" 2>/dev/null || true)"
 
   if [[ "$is_dir" -eq 1 ]]; then
-    printf '%s# Directory ID: %s\n' "$spaces" "${id:-?}"
+    entry+="${spaces}# Directory ID: ${id:-?}"$'\n'
   else
-    printf '%s# Entry ID: %s\n' "$spaces" "${id:-?}"
+    entry+="${spaces}# Entry ID: ${id:-?}"$'\n'
   fi
 
-  if [[ "$is_kernel" -eq 1 ]]; then
-    printf '%s/%s+%s\n' "$spaces" "$slashes" "$name"
+  if [[ "$is_kernel_dir" -eq 1 ]]; then
+    entry+="${spaces}/${slashes}+${name:-?}"$'\n'
   else
-    printf '%s/%s%s\n' "$spaces" "$slashes" "$name"
+    entry+="${spaces}/${slashes}${name:-?}"$'\n'
   fi
 
   if [[ ! "$is_dir" -eq 1 ]]; then
-    local content
-    content="$(sed -e "s|^|${spaces}|" "$path")"
-    printf '%s\n' "$content"
+    entry+="$(sed -e "s|^|${spaces}|" "$path")"$'\n'
   fi
+
+  entry="$(trim_whitespaces "$entry")"
+
+  # bash strips trailing new line characters
+  # when returning output from stdout of a subprocess
+  printf '%s\n' "$entry"
 }
 
 parse_all_nodes() {
-  local path
-  local path_rel
-  local slashes
-  local depth
+  local out=""
 
-  while read -r path; do
-    [[ "$path" = "$ENTRIES_DIR" ]] && continue
-    path_rel="${path#"$ENTRIES_DIR"/}"
-    slashes="${path_rel//[^\/]/}"
-    depth="${#slashes}"
+  local path
+  while IFS= read -r path || [[ -n "$path" ]]; do
+    [[ "$path" == "$ENTRIES_DIR" ]] && continue
+    local path_rel="${path#"$ENTRIES_DIR"/}"
+    local slashes="${path_rel//[^\/]/}"
+    local depth="${#slashes}"
 
     local is_dir=0
-    local is_kernel=0
+    local is_kernel_dir=0
     local entry=""
 
-    [[ ! -d "$path" ]] || is_dir=1
-    [[ ! -d "$path" || ! -f "$path/.kernel" ]] || is_kernel=1
+    [[ -d "$path" ]] && is_dir=1
+    [[ -d "$path" && -f "$path/.kernel" ]] && is_kernel_dir=1
 
-    entry="$(generate_entry "$is_dir" "$is_kernel" "$depth" "$path")"
+    entry="$(generate_entry "$is_dir" "$is_kernel_dir" "$depth" "$path")"
 
     if [[ "$is_dir" -eq 1 ]]; then
-      printf '%s\n' "$entry"
+      out+="$entry"$'\n'
     else
-      printf '%s\n\n' "$entry"
+      out+="$entry"$'\n\n'
     fi
   done < <(find "$ENTRIES_DIR" -name '.*' -prune -o -print)
+
+  out="$(trim_whitespaces "$out")"
+
+  printf '%s\n' "$out"
 }
 
 detect_kernels() {
-  local limine_conf_path
-  local boot_dir
-
   # Note:
   # `boot():/` (in limine config) always points to the partition on the drive on which limine.conf is located
+  boot_dir="$(resolve_limine_path "boot():/")" || return 1
 
-  limine_conf_path="$(get_limine_conf_path)" || return 1
-  boot_dir="$(findmnt -nrT "$limine_conf_path" -o TARGET)" || return 1
+  if [[ ! -d "$boot_dir" ]]; then
+    printf 'Error: unable to detect kernels. Resolved boot directory "%s" not found\n' "$boot_dir" >&2
+    return 1
+  fi
 
-  local matcher="vmlinuz-*"
+  local matcher='vmlinuz-*'
   local kernels
 
-  kernels="$(find "$boot_dir" -type f -name "$matcher" 2>/dev/null)" || return 1
+  kernels="$(find "$boot_dir" -type f -name "$matcher" 2>/dev/null || true)"
 
   if [[ -z "$kernels" ]]; then
     printf 'Error: unable to find kernel files (%s) in boot partition %s.\nMake sure kernels and their initramfs images are on the same partition as limine.conf. Other system configurations are not yet supported.\nHowever, other commands and kernel hooks can still be used\n' "$matcher" "$boot_dir" >&2
@@ -119,21 +125,15 @@ init_config() {
 
   local limine_conf_path
   local kernels
-  local boot_dir
 
   limine_conf_path="$(get_limine_conf_path)" || return 1
   kernels="$(detect_kernels)" || return 1
-
-  boot_dir="$(findmnt -nrT "$limine_conf_path" -o TARGET)"
-  if [[ -z "$boot_dir" ]]; then
-    printf 'Error: unable to find boot partition\n' >&2
-  fi
 
   local name
   name="$(default_os_name)"
 
   local kernel
-  while IFS=$'\n' read -r kernel; do
+  while IFS= read -r kernel || [[ -n "$kernel" ]]; do
     local entry_name=""
     local entry_data=""
 
@@ -168,10 +168,11 @@ update_config() {
   local sep_end="# --- END ---"
 
   local limine_conf
-  limine_conf="$(get_limine_conf_path)" || return 1
-
   local global_options
   local all_entries
+
+  limine_conf="$(get_limine_conf_path)" || return 1
+
   global_options="$(show_options 2>/dev/null || true)"
   all_entries="$(parse_all_nodes)" || return 1
 
@@ -180,46 +181,43 @@ update_config() {
 
   local new_content="$(printf '%s\n\n%s\n\n%s\n\n%s\n' "$sep_start" "$global_options" "$all_entries" "$sep_end")"
 
-  if [[ -e "$limine_conf" ]]; then
-    [[ -r "$limine_conf" ]] || {
-      printf 'Error: %s exists but unable to read. Are sure you are running this as root?\n' "$limine_conf" >&2
-      return 1
-    }
-
-    local content
-    content="$(cat -- "$limine_conf")" || return 1
-
-    if grep -Fxq "$sep_start" "$limine_conf" && grep -Fxq "$sep_end" "$limine_conf"; then
-      local pre
-      local post
-
-      pre="${content%%"$sep_start"*}"
-      post="${content##*"$sep_end"}"
-
-      new_content="$(printf '%s%s%s\n' "$pre" "$new_content" "$post")"
-    else
-      new_content="$(printf '%s\n\n%s\n' "$content" "$new_content" "$sep_end")"
-      # new_content="$(trim_whitespaces "$new_content")"
-    fi
-
-    new_content="$(trim_whitespaces "$new_content")"
-
-    [[ "$dry_run" -eq 1 ]] && {
-      printf '%s\n' "$new_content"
-      return 0
-    }
-
-    [[ -w "$limine_conf" ]] || {
-      printf 'Error: unable to write to %s. Are sure you are running this as root?\n' "$limine_conf" >&2
-      return 1
-    }
-
-    cp -- "$limine_conf" "$limine_conf.bak"
-    printf '%s\n' "$new_content" > "$limine_conf"
-  else
-    printf 'Error: limine.conf not found\n' >&2
+  if [[ ! -r "$limine_conf" ]]; then
+    printf 'Error: unable to read %s. Are you sure you are running this as root?\n' "$limine_conf" >&2
     return 1
   fi
+
+  local content
+  content="$(cat -- "$limine_conf")" || return 1
+
+  if grep -Fxq "$sep_start" "$limine_conf" && grep -Fxq "$sep_end" "$limine_conf"; then
+    local pre
+    local post
+
+    pre="${content%%"$sep_start"*}"
+    post="${content##*"$sep_end"}"
+
+    new_content="${pre}${new_content}${post}"
+  else
+    new_content="${content}${new_content}"
+  fi
+
+  new_content="$(trim_whitespaces "$new_content")"$'\n'
+
+  if [[ "$dry_run" -eq 1 ]]; then
+    printf '%s\n' "$new_content"
+    return 0
+  fi
+
+  if [[ ! -w "$limine_conf" ]]; then
+    printf 'Error: unable to write to %s. Are you sure you are running this as root?\n' "$limine_conf" >&2
+    return 1
+  fi
+
+  cp -- "$limine_conf" "$limine_conf.bak"
+  printf 'Created limine.conf backup: %s\n' "$limine_conf.bak"
+
+  printf '%s\n' "$new_content" > "$limine_conf"
+  printf 'Generated %s\n' "$limine_conf"
 }
 
 show_options() {

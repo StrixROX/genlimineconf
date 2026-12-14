@@ -28,7 +28,7 @@ remove_related_snapshot_entries() {
   entries="$(genlimineconf list-dir "$SNAPSHOTS_DIR_NAME")" || return 1
 
   local entry
-  while IFS=$'\n' read -r entry; do
+  while IFS= read -r entry || [[ -n "$entry" ]]; do
     local entry_id
     entry_id="$(printf '%s\n' "$entry" | sed -E 's|^([0-9]+):.*$|\1|')"
 

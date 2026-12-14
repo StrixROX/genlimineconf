@@ -5,7 +5,7 @@ add_entry() {
   local is_kernel="$1"
   local parent_id="$2"
   local parent_name="$3"
-  local t_updated="$4"
+  #local t_updated="$4"
   local entry_name="$5"
   local entry_data="$6"
 
@@ -46,7 +46,7 @@ remove_entry() {
   local is_kernel="$2"
   local parent_id="$3"
   local parent_name="$4"
-  local t_updated="$5"
+  #local t_updated="$5"
   local target="$6"
 
   [[ -n "$DEBUG" ]] && {
@@ -110,7 +110,7 @@ rename_entry() {
   local is_kernel="$2"
   local parent_id="$3"
   local parent_name="$4"
-  local t_updated="$5"
+  #local t_updated="$5"
   local old_target="$6"
   local new_name="$7"
 
@@ -133,11 +133,10 @@ rename_entry() {
     target_entry="$(get_entry "" "$old_target" "$parent_dir")" || return 1
   fi
 
-  target_entry_id="$(get_id "$target_dir")"
-  target_entry_name="$(get_name "$target_dir")"
+  target_entry_id="$(get_id "$target_dir")" || return 1
+  target_entry_name="$(get_name "$target_dir")" || return 1
 
-  new_entry="${parent_dir}/${target_entry_id}#${new_name}" || return 1
-
+  new_entry="${parent_dir}/${target_entry_id}#${new_name}"
   if [[ -e "$new_entry" ]]; then
     printf 'Error: entry %s with ID %d already exists\n' "$target_entry_id" "$target_entry_name" >&2
     return 1

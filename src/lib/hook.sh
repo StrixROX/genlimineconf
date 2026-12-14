@@ -4,8 +4,7 @@ PRE_HOOKS_DIR="${PRE_HOOKS_DIR:-@PRE_HOOKS_DIR@}"
 POST_HOOKS_DIR="${POST_HOOKS_DIR:-@POST_HOOKS_DIR@}"
 
 run_hooks() {
-  local dir="$1"
-  shift
+  local dir="$1"; shift
 
   if [[ ! -d "$dir" ]]; then
     return 0
@@ -18,7 +17,7 @@ run_hooks() {
   local scripts
   LC_ALL=C scripts=("$dir"/*.sh)
 
-  [[ "$old_nullglob" == *" -u "* ]] && shopt -u nullglob || shopt -s nullglob
+  [[ "$old_nullglob" == *" -s "* ]] && shopt -s nullglob || shopt -u nullglob
 
   local script
   local status=0

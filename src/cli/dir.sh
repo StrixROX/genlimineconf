@@ -67,8 +67,8 @@ cli_remove_dir() {
   fi
   [[ -n "$target" ]] || { usage_remove_dir >&2; return 1; }
 
-  remove_dir "$is_id" "$parent_id" "$parent_name" "$target" || return 1
-  cli_update || return 1
+  remove_dir "$is_id" "$parent_id" "$parent_name" "$target" || return "$?"
+  cli_update || return "$?"
 }
 
 cli_list_dir() {
@@ -87,6 +87,10 @@ cli_list_dir() {
   [[ $# -le 1 ]] || { usage_list_dir >&2; return 1; }
   target="${1:-}"
 
+  if [[ "$is_id" -ne 0 || -n "$parent_id" || -n "$parent_name" ]]; then
+    has_opts=1
+  fi
+
   if [[ -n "$parent_id" && -n "$parent_name" ]]; then
     usage_list_dir >&2
     return 1
@@ -98,10 +102,6 @@ cli_list_dir() {
   if [[ "$is_id" -eq 1 ]] && ! is_int "$target"; then
     usage_list_dir >&2
     return 1
-  fi
-
-  if [[ "$is_id" -ne 0 || -n "$parent_id" || -n "$parent_name" ]]; then
-    has_opts=1
   fi
   [[ -n "$target" ]] || [[ -z "$target" && "$has_opts" -eq 0 ]] || {
     usage_list_dir >&2
@@ -142,8 +142,8 @@ cli_rename_dir() {
   fi
   [[ -n "$new_name" ]] || { usage_rename_dir >&2; return 1; }
 
-  rename_dir "$is_id" "$parent_id" "$parent_name" "$old_target" "$new_name" || return 1
-  cli_update || return 1
+  rename_dir "$is_id" "$parent_id" "$parent_name" "$old_target" "$new_name" || return "$?"
+  cli_update || return "$?"
 }
 
 cli_set_kernel_dir() {

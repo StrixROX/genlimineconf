@@ -25,6 +25,7 @@ add_dir() {
     if [[ -n "$kernel_marker" ]]; then
       local kernel_dir
       kernel_dir="$(get_name "$(dirname -- "$kernel_marker")")"
+
       printf 'Error: %s is already marked as KERNEL_DIR. Use set-kernel-dir to change KERNEL_DIR after creating the new directory\n' "$kernel_dir" >&2
       return 1
     fi
@@ -94,7 +95,7 @@ list_dir() {
 
   local node_id
   local node_name
-  while IFS=$'\n' read -r entry; do
+  while IFS= read -r entry || [[ -n "$entry" ]]; do
     node_id="$(get_id "$entry" 2>/dev/null || true)"
     node_name="$(get_name "$entry" 2>/dev/null || true)"
 
@@ -131,8 +132,8 @@ rename_dir() {
     target_dir="$(get_dir "" "" "$old_target" "$parent_dir")" || return 1
   fi
 
-  target_dir_id="$(get_id "$target_dir")"
-  target_dir_name="$(get_name "$target_dir")"
+  target_dir_id="$(get_id "$target_dir")" || return 1
+  target_dir_name="$(get_name "$target_dir")" || return 1
 
   new_dir="${parent_dir}/${target_dir_id}#${new_name}" || return 1
 
@@ -169,8 +170,7 @@ set_kernel_dir() {
 
   kernel_dir="$(get_dir 1 "" "" "" 2>/dev/null || true)"
   if [[ -n "$kernel_dir" && "$target_dir" == "$kernel_dir" ]]; then
-    printf 'Error: %s is already marked as KERNEL_DIR\n' "$(get_name "$target_dir")" >&2
-    return 1
+    return 0
   fi
 
   if [[ -n "$kernel_dir" ]]; then

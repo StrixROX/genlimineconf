@@ -168,7 +168,7 @@ get_name() {
   base_name="$(basename -- "$target")"
   name="${base_name#*\#}"
 
-  if [[ "$base_name" = "$name" ]]; then
+  if [[ "$base_name" == "$name" ]]; then
     printf 'Error: unable to get name for %s\n' "$base_name" >&2
     return 1
   fi
@@ -190,7 +190,7 @@ get_id() {
   base_name="$(basename -- "$target")"
   id="${base_name%%#*}"
 
-  if [[ "$base_name" = "$id" ]]; then
+  if [[ "$base_name" == "$id" ]]; then
     printf 'Error: unable to get id for %s\n' "$base_name" >&2
     return 1
   fi
@@ -231,7 +231,7 @@ get_limine_conf_path() {
     fi
   done
 
-  if [[ -z "$limine_conf" ]]; then
+  if [[ ! -f "$limine_conf" ]]; then
     printf 'Error: unable to find limine.conf. Create an empty limine.conf as per your system configuration before trying again\n' >&2
     return 1
   fi
@@ -342,19 +342,19 @@ resolve_limine_path() {
       fi
       ;;
     *)
-      printf 'Warn: unsupported Limine URI resource "%s" in "%s"\n' "$resource" "$limine_path" >&2
+      printf 'Warn: unsupported Limine URI resource %s in %s\n' "$resource" "$limine_path" >&2
       return 1
       ;;
   esac
 
   if [[ -z "$resource_path" ]]; then
-    printf 'Error: cannot determine resource for URI "%s"\n' "$limine_path" >&2
+    printf 'Error: cannot determine resource path for URI %s\n' "$limine_path" >&2
     return 1
   fi
 
   local full_path="${resource_path%/}/$path"
-  if [[ ! -f "$full_path" ]]; then
-    printf 'Error: file not found "%s" for URI "%s"\n' "$full_path" "$limine_path" >&2
+  if [[ ! -e "$full_path" ]]; then
+    printf 'Error: path not found %s for URI %s\n' "$full_path" "$limine_path" >&2
     return 1
   fi
 
@@ -369,7 +369,7 @@ inject_b2sum_hashes() {
   local hashable_keys_regex='^(path|kernel_path|module_path|dtb_path|wallpaper|font_path)$'
 
   local line
-  while IFS=$'\n' read -r line || [[ -n "$line" ]]; do
+  while IFS= read -r line || [[ -n "$line" ]]; do
     # matches lines in format "[space]key:[space]value"
     if [[ "$line" =~ $line_with_option_regex ]]; then
       local lead="${BASH_REMATCH[1]}"

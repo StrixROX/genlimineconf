@@ -24,7 +24,7 @@ SNAP_ID="${4:-}"
 [[ -x "@BIN_DIR@/genlimineconf" ]] || exit 0
 
 # Only act on the root subvolume
-[[ "$SUBVOLUME" != "/" ]] && exit 0
+[[ "$SUBVOLUME" == "/" ]] || exit 0
 
 log_info() {
   local msg="$1"
@@ -108,9 +108,9 @@ get_entry_data() {
 
   local line
   local is_cmdline_added=0
-  while IFS=$'\n' read -r line; do
+  while IFS= read -r line || [[ -n "$line" ]]; do
     entry_data+=$'\n'
-    if [[ "$line" == cmdline* ]]; then
+    if [[ "$line" =~ ^cmdline* ]]; then
       # thank you gemini for tolerating me till the end
       # and props to regex101.com
       # i proudly present to thee this abomination
@@ -158,9 +158,7 @@ case "$ACTION" in
   delete-snapshot-post)
     entry_name="$(
       genlimineconf list-dir "$DIR_NAME" \
-        | grep -E "^[0-9]+:[[:space:]]*${SNAP_ID}[[:space:]]*\|" \
-        | head -n1 \
-        | sed -E 's|^[0-9]+:[[:space:]]*||'
+        | sed -nE "s/^[0-9]+:[[:space:]]*(${SNAP_ID}[[:space:]]*\|.*$)/\1/p"
     )"
 
     if [[ -n "$entry_name" ]]; then
