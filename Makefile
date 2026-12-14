@@ -4,11 +4,12 @@ LIB_DIR                   ?= $(PREFIX)/libexec/genlimineconf/lib
 CLI_DIR                   ?= $(PREFIX)/libexec/genlimineconf/cli
 CMD_DIR                   ?= $(PREFIX)/libexec/genlimineconf/cmd
 CONF_DIR                  ?= /etc/genlimineconf
+ENTRIES_DIR               ?= /var/lib/genlimineconf/-1\#root
+KERNELHOOK_DIR            ?= /etc/kernel.d
+
 TEMPLATE_DIR              ?= $(CONF_DIR)/templates
 PRE_HOOKS_DIR             ?= $(CONF_DIR)/hooks/pre-update
 POST_HOOKS_DIR            ?= $(CONF_DIR)/hooks/post-update
-ENTRIES_DIR               ?= /var/lib/genlimineconf/-1\#root
-KERNELHOOK_DIR            ?= /etc/kernel.d
 KERNELHOOK_DIR_INSTALL    ?= $(KERNELHOOK_DIR)/post-install
 KERNELHOOK_DIR_REMOVE     ?= $(KERNELHOOK_DIR)/post-remove
 SNAPPER_PLUGIN_DIR        ?= /usr/lib/snapper/plugins
@@ -48,6 +49,7 @@ HOOK_INSTALL_OUT := dist$(KERNELHOOK_DIR_INSTALL)/70-genlimineconf
 HOOK_REMOVE_OUT  := dist$(KERNELHOOK_DIR_REMOVE)/70-genlimineconf
 HOOK_REMOVE_SNAPCLEAN_OUT := dist$(KERNELHOOK_DIR_REMOVE)/70-genlimineconf-snapper-plugin
 SNAPPER_PLUGIN_OUT := dist$(SNAPPER_PLUGIN_DIR)/70-genlimineconf-snapper-plugin
+GLC_SB_HOOK_OUT := dist$(POST_HOOKS_DIR)/70-secure-boot
 
 PRE_HOOKS_OUT := dist$(PRE_HOOKS_DIR)
 POST_HOOKS_OUT := dist$(POST_HOOKS_DIR)
@@ -57,7 +59,7 @@ CONF_OUT    := dist$(CONF_DIR)/global-options.conf
 
 .PHONY: all clean install uninstall
 
-all: $(MAIN_OUT) $(LIB_OUT) $(CLI_OUT) $(CMD_OUT) $(CONF_OUT) $(ENTRIES_OUT) $(TEMPLATE_OUT) $(HOOK_INSTALL_OUT) $(HOOK_REMOVE_OUT) $(SNAPPER_PLUGIN_OUT) $(HOOK_REMOVE_SNAPCLEAN_OUT) $(PRE_HOOKS_OUT) $(POST_HOOKS_OUT)
+all: $(MAIN_OUT) $(LIB_OUT) $(CLI_OUT) $(CMD_OUT) $(CONF_OUT) $(ENTRIES_OUT) $(TEMPLATE_OUT) $(HOOK_INSTALL_OUT) $(HOOK_REMOVE_OUT) $(SNAPPER_PLUGIN_OUT) $(HOOK_REMOVE_SNAPCLEAN_OUT) $(PRE_HOOKS_OUT) $(POST_HOOKS_OUT) $(GLC_SB_HOOK_OUT)
 
 $(MAIN_OUT): src/main.sh
 	@mkdir -p $(dir $@)
@@ -103,12 +105,17 @@ $(HOOK_REMOVE_OUT): src/hook/xbps/kernel/post_remove.sh
 	$(SUBST) $< > $@
 	chmod 755 $@
 
+$(HOOK_REMOVE_SNAPCLEAN_OUT): src/hook/xbps/kernel/post_remove_snapshot_cleanup.sh
+	@mkdir -p $(dir $@)
+	$(SUBST) $< > $@
+	chmod 755 $@
+
 $(SNAPPER_PLUGIN_OUT): src/plugin/snapper/snapper_plugin.sh
 	@mkdir -p $(dir $@)
 	$(SUBST) $< > $@
 	chmod 755 $@
 
-$(HOOK_REMOVE_SNAPCLEAN_OUT): src/hook/xbps/kernel/post_remove_snapshot_cleanup.sh
+$(GLC_SB_HOOK_OUT): src/hook/genlimineconf/post_update_sbctl.sh
 	@mkdir -p $(dir $@)
 	$(SUBST) $< > $@
 	chmod 755 $@
