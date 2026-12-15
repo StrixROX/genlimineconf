@@ -34,4 +34,9 @@ parse_template() {
 entry_name="$(default_os_name) ${VERSION}" || exit 1
 entry_data="$(parse_template)" || exit 1
 
-${genlimineconf} add-entry -k "${entry_name}" "${entry_data}"
+if ! ${genlimineconf} show-entry -k "${entry_name}" 1>/dev/null 2>&1; then
+  ${genlimineconf} add-entry -k "${entry_name}" "${entry_data}"
+else
+  ${genlimineconf} update-entry -k "${entry_name}" "${entry_data}"
+fi
+

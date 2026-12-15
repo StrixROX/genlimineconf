@@ -222,10 +222,7 @@ update_config() {
   fi
 
   cp -- "$limine_conf" "$limine_conf.bak"
-  printf 'Created limine.conf backup: %s\n' "$limine_conf.bak"
-
   printf '%s\n' "$new_content" > "$limine_conf"
-  printf 'Generated %s\n' "$limine_conf"
 }
 
 show_options() {

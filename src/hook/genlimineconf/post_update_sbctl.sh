@@ -17,7 +17,10 @@ LIMINE_CONF_PATH=""
 # with its checksum (post-signing), enroll the config file and sign the
 # Limine EFI binary.
 
-[[ -z "$LIMINE_EFI_BINARY" || -z "$LIMINE_CONF_PATH" ]] && exit 0
+[[ -z "$LIMINE_EFI_BINARY" || -z "$LIMINE_CONF_PATH" ]] && {
+  printf 'Skipping\n'
+  exit 0
+}
 
 sb_or_setup_active() {
   local status_json
