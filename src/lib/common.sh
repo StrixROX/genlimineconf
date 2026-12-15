@@ -16,7 +16,6 @@ default_os_name() {
   fi
 }
 
-
 default_os_pretty_name() {
   if [[ -r /etc/os-release ]]; then
     sed -n 's/^PRETTY_NAME=["'\'']\?\([^"'\'']*\)["'\'']\?$/\1/p' /etc/os-release | head -n1

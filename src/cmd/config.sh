@@ -10,7 +10,15 @@ parse_template() {
   local template="$TEMPLATE_DIR/kernel-entry.in"
   local version="${1:-}"
 
-  sed -e "s|@VERSION@|${version}|g" "$template"
+  if [[ ! -f "$template" ]]; then
+    printf 'Error: kernel entry template %s not found. Create it and try again\n' >&2
+    return 1
+  fi
+
+  local parsed
+  parsed="$(sed -e "s|@VERSION@|${version}|g" "$template")" || return 1
+
+  printf '%s\n' "$parsed"
 }
 
 generate_entry() {

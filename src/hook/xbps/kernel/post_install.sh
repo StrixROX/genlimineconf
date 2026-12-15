@@ -23,10 +23,15 @@ default_os_name() {
 }
 
 parse_template() {
+  if [[ ! -f "$template" ]]; then
+    printf 'Error: unable to generate kernel entry. Kernel entry template %s not found. Create it and try again\n' >&2
+    return 1
+  fi
+
   sed -e "s|@VERSION@|${VERSION}|g" "$template"
 }
 
-entry_name="$(default_os_name) ${VERSION}"
-entry_data="$(parse_template)"
+entry_name="$(default_os_name) ${VERSION}" || exit 1
+entry_data="$(parse_template)" || exit 1
 
 ${genlimineconf} add-entry -k "${entry_name}" "${entry_data}"

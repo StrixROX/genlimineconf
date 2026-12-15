@@ -13,7 +13,7 @@ set -euo pipefail
 ###
 
 DIR_NAME="Snapshots" # name of snapshots directory in genlimineconf
-TEMPLATE_DIR="@TEMPLATE_DIR@" # template for entry data. See parse_template() and get_entry_data() below
+ENTRY_TEMPLATE="@TEMPLATE_DIR@/snapshot-entry.in" # template for entry data. See parse_template() and get_entry_data() below
 
 ###
 
@@ -45,8 +45,13 @@ log_dbg() {
 }
 
 parse_template() {
-  local template="$TEMPLATE_DIR/kernel-entry.in"
+  local template="$ENTRY_TEMPLATE"
   local version="$1"
+
+  if [[ ! -f "$template" ]]; then
+    printf 'Error: snapshot entry template %s not found. Create it and try again\n' >&2
+    return 1
+  fi
 
   local out
   out="$(sed -e "s|@VERSION@|${version}|g" "$template" 2>&1)"

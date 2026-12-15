@@ -21,6 +21,6 @@ default_os_name() {
   fi
 }
 
-entry_name="$(default_os_name) ${VERSION}"
+entry_name="$(default_os_name) ${VERSION}" || exit 1
 
 ${genlimineconf} remove-entry -k "${entry_name}"
