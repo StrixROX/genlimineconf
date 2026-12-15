@@ -4,7 +4,8 @@ PRE_HOOKS_DIR="${PRE_HOOKS_DIR:-@PRE_HOOKS_DIR@}"
 POST_HOOKS_DIR="${POST_HOOKS_DIR:-@POST_HOOKS_DIR@}"
 
 run_hooks() {
-  local dir="$1"; shift
+  local type="$1"
+  local dir="$2"
 
   if [[ ! -d "$dir" ]]; then
     return 0
@@ -15,7 +16,7 @@ run_hooks() {
   shopt -s nullglob
 
   local scripts
-  LC_ALL=C scripts=("$dir"/*.sh)
+  LC_ALL=C scripts=("$dir"/*)
 
   [[ "$old_nullglob" == *" -s "* ]] && shopt -s nullglob || shopt -u nullglob
 
@@ -24,6 +25,8 @@ run_hooks() {
   local exit_code=0
   for script in "${scripts[@]}"; do
     if [[ -f "$script" && -x "$script" ]]; then
+      printf '[genlimineconf/%s] Running %s\n' "$type" "$script" >&2
+
       exit_code=0
       "$script" || exit_code=$?
       if [[ "$exit_code" -ne 0 ]]; then
@@ -37,9 +40,9 @@ run_hooks() {
 }
 
 hook_pre_update() {
-  run_hooks "$PRE_HOOKS_DIR"
+  run_hooks "pre-update" "$PRE_HOOKS_DIR"
 }
 
 hook_post_update() {
-  run_hooks "$POST_HOOKS_DIR"
+  run_hooks "post-update" "$POST_HOOKS_DIR"
 }
