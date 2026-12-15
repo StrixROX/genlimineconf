@@ -64,10 +64,11 @@ SHARE_HOOK_INSTALL_OUT        := dist$(SHARE_DIR)/hooks/kernel/post-install/70-g
 SHARE_HOOK_REMOVE_OUT         := dist$(SHARE_DIR)/hooks/kernel/post-remove/70-genlimineconf
 SHARE_HOOK_REMOVE_SNAPCLEAN_OUT := dist$(SHARE_DIR)/hooks/kernel/post-remove/70-genlimineconf-snapper-plugin
 SHARE_GLC_SB_HOOK_OUT         := dist$(SHARE_DIR)/hooks/post-update/70-secure-boot
+SHARE_XBPS_WRAPPER_OUT        := dist$(SHARE_DIR)/xbps-install-wrapper
 
 .PHONY: all clean install uninstall
 
-all: $(MAIN_OUT) $(LIB_OUT) $(CLI_OUT) $(CMD_OUT) $(CONF_OUT) $(ENTRIES_OUT) $(TEMPLATE_OUT) $(HOOK_INSTALL_OUT) $(HOOK_REMOVE_OUT) $(SNAPPER_PLUGIN_OUT) $(HOOK_REMOVE_SNAPCLEAN_OUT) $(PRE_HOOKS_OUT) $(POST_HOOKS_OUT) $(GLC_SB_HOOK_OUT) $(SHARE_TEMPLATE_OUT) $(SHARE_HOOK_INSTALL_OUT) $(SHARE_HOOK_REMOVE_OUT) $(SHARE_HOOK_REMOVE_SNAPCLEAN_OUT) $(SHARE_GLC_SB_HOOK_OUT)
+all: $(MAIN_OUT) $(LIB_OUT) $(CLI_OUT) $(CMD_OUT) $(CONF_OUT) $(ENTRIES_OUT) $(TEMPLATE_OUT) $(HOOK_INSTALL_OUT) $(HOOK_REMOVE_OUT) $(SNAPPER_PLUGIN_OUT) $(HOOK_REMOVE_SNAPCLEAN_OUT) $(PRE_HOOKS_OUT) $(POST_HOOKS_OUT) $(GLC_SB_HOOK_OUT) $(SHARE_TEMPLATE_OUT) $(SHARE_HOOK_INSTALL_OUT) $(SHARE_HOOK_REMOVE_OUT) $(SHARE_HOOK_REMOVE_SNAPCLEAN_OUT) $(SHARE_GLC_SB_HOOK_OUT) $(SHARE_XBPS_WRAPPER_OUT)
 
 $(MAIN_OUT): src/main.sh
 	@mkdir -p $(dir $@)
@@ -157,6 +158,11 @@ $(SHARE_GLC_SB_HOOK_OUT): src/hook/genlimineconf/post_update_sbctl.sh
 	@mkdir -p $(dir $@)
 	$(SUBST) $< > $@
 	chmod 755 $@
+
+$(SHARE_XBPS_WRAPPER_OUT): src/hook/xbps/post_install.sh
+	@mkdir -p $(dir $@)
+	$(SUBST) $< > $@
+	chmod 644 $@
 
 clean:
 	rm -rf dist
