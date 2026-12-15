@@ -3,6 +3,7 @@ BIN_DIR                   ?= $(PREFIX)/bin
 LIB_DIR                   ?= $(PREFIX)/libexec/genlimineconf/lib
 CLI_DIR                   ?= $(PREFIX)/libexec/genlimineconf/cli
 CMD_DIR                   ?= $(PREFIX)/libexec/genlimineconf/cmd
+SHARE_DIR                 ?= $(PREFIX)/share/genlimineconf
 CONF_DIR                  ?= /etc/genlimineconf
 ENTRIES_DIR               ?= /var/lib/genlimineconf/-1\#root
 KERNELHOOK_DIR            ?= /etc/kernel.d
@@ -57,9 +58,16 @@ ENTRIES_OUT := dist$(ENTRIES_DIR)
 MAIN_OUT    := dist$(BIN_DIR)/genlimineconf
 CONF_OUT    := dist$(CONF_DIR)/global-options.conf
 
+# Copy of default templates and hooks
+SHARE_TEMPLATE_OUT            := $(patsubst static/template/%,dist$(SHARE_DIR)/templates/%,$(TEMPLATE_SRC))
+SHARE_HOOK_INSTALL_OUT        := dist$(SHARE_DIR)/hooks/kernel/post-install/70-genlimineconf
+SHARE_HOOK_REMOVE_OUT         := dist$(SHARE_DIR)/hooks/kernel/post-remove/70-genlimineconf
+SHARE_HOOK_REMOVE_SNAPCLEAN_OUT := dist$(SHARE_DIR)/hooks/kernel/post-remove/70-genlimineconf-snapper-plugin
+SHARE_GLC_SB_HOOK_OUT         := dist$(SHARE_DIR)/hooks/post-update/70-secure-boot
+
 .PHONY: all clean install uninstall
 
-all: $(MAIN_OUT) $(LIB_OUT) $(CLI_OUT) $(CMD_OUT) $(CONF_OUT) $(ENTRIES_OUT) $(TEMPLATE_OUT) $(HOOK_INSTALL_OUT) $(HOOK_REMOVE_OUT) $(SNAPPER_PLUGIN_OUT) $(HOOK_REMOVE_SNAPCLEAN_OUT) $(PRE_HOOKS_OUT) $(POST_HOOKS_OUT) $(GLC_SB_HOOK_OUT)
+all: $(MAIN_OUT) $(LIB_OUT) $(CLI_OUT) $(CMD_OUT) $(CONF_OUT) $(ENTRIES_OUT) $(TEMPLATE_OUT) $(HOOK_INSTALL_OUT) $(HOOK_REMOVE_OUT) $(SNAPPER_PLUGIN_OUT) $(HOOK_REMOVE_SNAPCLEAN_OUT) $(PRE_HOOKS_OUT) $(POST_HOOKS_OUT) $(GLC_SB_HOOK_OUT) $(SHARE_TEMPLATE_OUT) $(SHARE_HOOK_INSTALL_OUT) $(SHARE_HOOK_REMOVE_OUT) $(SHARE_HOOK_REMOVE_SNAPCLEAN_OUT) $(SHARE_GLC_SB_HOOK_OUT)
 
 $(MAIN_OUT): src/main.sh
 	@mkdir -p $(dir $@)
@@ -125,6 +133,31 @@ $(CONF_OUT): static/global-options.conf.default
 	$(SUBST) $< > $@
 	chmod 644 $@
 
+dist$(SHARE_DIR)/templates/%.in: static/template/%.in
+	@mkdir -p $(dir $@)
+	$(SUBST) $< > $@
+	chmod 644 $@
+
+$(SHARE_HOOK_INSTALL_OUT): src/hook/xbps/kernel/post_install.sh
+	@mkdir -p $(dir $@)
+	$(SUBST) $< > $@
+	chmod 755 $@
+
+$(SHARE_HOOK_REMOVE_OUT): src/hook/xbps/kernel/post_remove.sh
+	@mkdir -p $(dir $@)
+	$(SUBST) $< > $@
+	chmod 755 $@
+
+$(SHARE_HOOK_REMOVE_SNAPCLEAN_OUT): src/hook/xbps/kernel/post_remove_snapshot_cleanup.sh
+	@mkdir -p $(dir $@)
+	$(SUBST) $< > $@
+	chmod 755 $@
+
+$(SHARE_GLC_SB_HOOK_OUT): src/hook/genlimineconf/post_update_sbctl.sh
+	@mkdir -p $(dir $@)
+	$(SUBST) $< > $@
+	chmod 755 $@
+
 clean:
 	rm -rf dist
 
@@ -151,3 +184,4 @@ uninstall:
 	rm -fv "$(DESTDIR)$(SNAPPER_PLUGIN_DIR)/70-genlimineconf-snapper-plugin"
 	rmdir -v --ignore-fail-on-non-empty "$(DESTDIR)$(PRE_HOOKS_DIR)"
 	rmdir -v --ignore-fail-on-non-empty "$(DESTDIR)$(POST_HOOKS_DIR)"
+	rm -rfv "$(DESTDIR)$(SHARE_DIR)"
