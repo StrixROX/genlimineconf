@@ -5,8 +5,15 @@ set -euo pipefail
 # the Limine EFI binary,
 
 # Set both paths to run the hook; leave empty to skip.
-LIMINE_EFI_BINARY=""
+LIMINE_EFI_BINARY="" # (output)
 LIMINE_CONF_PATH=""
+
+# Note: we can't re-sign the EFI binary after enrolling a new
+# limine.conf hash as it causes an "incorrect digest" error.
+# So a fresh Limine EFI binary is needed to enroll the new config
+# and signing. This should be located at LIMINE_EFI_SRC.
+
+LIMINE_EFI_SRC="/usr/share/limine/BOOTX64.EFI" # (input)
 
 # Note: when using protocol `linux` with Limine, Limine uses the
 # BLAKE2b checksum in limine.conf file to validate the kernel and
@@ -17,7 +24,7 @@ LIMINE_CONF_PATH=""
 # with its checksum (post-signing), enroll the config file and sign the
 # Limine EFI binary.
 
-[[ -z "$LIMINE_EFI_BINARY" || -z "$LIMINE_CONF_PATH" ]] && {
+[[ -z "$LIMINE_EFI_BINARY" || -z "$LIMINE_CONF_PATH" || -z "$LIMINE_EFI_SRC" ]] && {
   printf 'Skipping\n'
   exit 0
 }
@@ -45,27 +52,33 @@ run_hook() {
     fi
   done
 
-  if ! sb_or_setup_active; then
-    [[ "$?" -eq 2 ]] && return 1
+  local rc=0
+  sb_or_setup_active || rc="$?"
+  if [[ ! "$rc" -eq 0 ]]; then
+    [[ "$rc" -eq 2 ]] && return 1
 
     printf 'Info: Secure Boot is off and Setup Mode is off; skipping Limine config enrollment and signing\n' >&2
     return 0
   fi
 
-  if [[ ! -f "$LIMINE_CONF_PATH" ]]; then
-    printf 'Error: Limine config file not found: %s\n' "$LIMINE_CONF_PATH" >&2
+  [[ -r "$LIMINE_CONF_PATH" && -f "$LIMINE_CONF_PATH" ]] || {
+    printf 'Error: Limine config file missing or unreadable: %s\n' "$LIMINE_CONF_PATH" >&2
     return 1
-  elif [[ ! -r "$LIMINE_CONF_PATH" ]]; then
-    printf 'Error: unable to read Limine config file: %s\n' "$LIMINE_CONF_PATH" >&2
-    return 1
-  fi
+  }
 
-  if [[ ! -f "$LIMINE_EFI_BINARY" || ! -r "$LIMINE_EFI_BINARY" || ! -w "$LIMINE_EFI_BINARY" ]]; then
-    printf 'Error: EFI binary is missing or not readable/writable: %s\n' "$LIMINE_EFI_BINARY" >&2
+  [[ -r "$LIMINE_EFI_SRC" && -f "$LIMINE_EFI_SRC" ]] || {
+    printf 'Error: Limine source EFI binary missing or unreadable: %s\n' "$LIMINE_EFI_SRC" >&2
     return 1
-  fi
+  }
 
-  local conf_hash rc=0
+  local efi_dest_dir
+  efi_dest_dir="$(dirname -- "$LIMINE_EFI_BINARY")"
+  [[ -d "$efi_dest_dir" ]] || {
+    printf 'Error: Limine EFI binary destination directory does not exist: %s\n' "$efi_dest_dir" >&2
+    return 1
+  }
+
+  local conf_hash
   conf_hash=$(b2sum "$LIMINE_CONF_PATH") || rc="$?"
   if [[ "$rc" -ne 0 || -z "$conf_hash" ]]; then
     printf 'Error: unable to compute BLAKE2b hash for Limine config file: %s\n' "$LIMINE_CONF_PATH" >&2
@@ -73,11 +86,26 @@ run_hook() {
   fi
   conf_hash="${conf_hash%%[[:space:]]*}"
 
+  local has_old=0
+  if [[ -f "$LIMINE_EFI_BINARY" ]]; then
+    mv -f -- "$LIMINE_EFI_BINARY" "$LIMINE_EFI_BINARY.old"
+
+    trap "mv -f -- \"${LIMINE_EFI_BINARY}.old\" \"${LIMINE_EFI_BINARY}\"" INT RETURN EXIT
+
+    has_old=1
+  fi
+
+  cp -- "$LIMINE_EFI_SRC" "$LIMINE_EFI_BINARY"
+
   limine enroll-config "$LIMINE_EFI_BINARY" "$conf_hash"
   printf 'Limine config enrolled successfully: %s\n' "$LIMINE_CONF_PATH"
 
   sbctl sign -s "$LIMINE_EFI_BINARY"
   printf 'Limine EFI binary signed successfully: %s\n' "$LIMINE_EFI_BINARY"
+
+  trap - INT RETURN EXIT
+
+  [[ "$has_old" -eq 1 ]] && rm -f "$LIMINE_EFI_BINARY.old"
 
   # This is run purely for logging purposes
   # so the user can confirm the status of all the files
