@@ -151,8 +151,8 @@ get_entry_data() {
 
 case "$ACTION" in
   create-snapshot-post|modify-snapshot-post)
-    entry_name="$(get_entry_name)" || return 1
-    entry_data="$(get_entry_data)" || return 1
+    entry_name="$(get_entry_name)" || exit 1
+    entry_data="$(get_entry_data)" || exit 1
 
     if ! genlimineconf list-dir $DIR_NAME 1>/dev/null 2>&1; then
       genlimineconf add-dir "$DIR_NAME"
