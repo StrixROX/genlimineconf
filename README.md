@@ -30,9 +30,9 @@ sudo make install
 
 To remove it from the system, run `sudo make uninstall` from the same directory. User-facing configuration files are stored in `/etc/genlimineconf/` and are not removed by `sudo make uninstall`.
 
-### Via XBPS (`srcpkg_template`)
+### Via `xbps-src`
 
-Each [release](https://github.com/StrixROX/genlimineconf/releases) ships a ready-to-use `srcpkg_template` file instead of a prebuilt `.xbps` (since GitHub doesn't support Void runners) which can be used to create the XBPS package using `xbps-src` (refer [Building packages](https://docs.voidlinux.org/xbps/index.html#building-packages)).
+Each [release](https://github.com/StrixROX/genlimineconf/releases) ships a ready-to-use `srcpkg_template` file instead of a prebuilt `.xbps` package (since GitHub doesn't support Void runners) which can be used to create the XBPS package using `xbps-src` (refer [Building packages](https://docs.voidlinux.org/xbps/index.html#building-packages)).
 
 > Note: Requires a [`void-packages`](https://github.com/void-linux/void-packages) checkout.
 
@@ -75,7 +75,7 @@ cp /usr/share/limine/BOOTX64.EFI /boot/EFI/BOOT/BOOTX64.EFI   # standalone Limin
 ```
 
 2. Create an empty `limine.conf` file. `genlimineconf` will look for `limine.conf` in one of
-the [supported locations](https://github.com/Limine-Bootloader/Limine/blob/v12.x/CONFIG.md#location-of-the-config-file).
+the [supported locations](https://github.com/Limine-Bootloader/Limine/blob/v12.x/CONFIG.md#location-of-the-config-file). Example:
 ```bash
 touch -- /boot/EFI/BOOT/limine.conf
 ```
@@ -85,6 +85,7 @@ touch -- /boot/EFI/BOOT/limine.conf
 # Scans the boot partition for kernels (vmlinuz-*) and initramfs (initramfs-*.img) images,
 # creates a kernel directory, and generates entries for each of them using the template
 # defined in `/etc/genlimineconf/templates/kernel-entry.in`
+
 sudo genlimineconf init
 ```
 
@@ -95,11 +96,11 @@ sudo genlimineconf update
 
 `genlimineconf` also installs its `post-install` and `post-remove` [Kernel hooks](https://docs.voidlinux.org/config/kernel.html#kernel-hooks) that automatically update `limine.conf` after kernel updates triggered by `xbps-reconfigure`.
 
-> Note: `genlimineconf` always backs up the existing `limine.conf` as `limine.conf.bak` before writing.
+> Note: `genlimineconf` always backs up the existing `/path/to/limine.conf` as `/path/to/limine.conf.bak` before writing.
 
 ### Secure boot
 
-`genlimineconf` supports user-defined `pre-update` and `post-update` hooks which are run before and after every write to the `limine.conf`, respectively. It ships with a secure boot post-update hook (`/etc/genlimineconf/hooks/post-update/70-secure-boot`) that can automatically enroll the Limine config hash into the Limine EFI binary, and sign it using `sbctl sign -s`.
+`genlimineconf` supports user-defined `pre-update` and `post-update` hooks which are run before and after every write to the `limine.conf`, respectively. It ships with a secure boot `post-update` hook (`/etc/genlimineconf/hooks/post-update/70-secure-boot`) that can automatically enroll the Limine config hash into the Limine EFI binary, and sign it using `sbctl sign -s`.
 
 > Note: before enabling the secure boot hook, ensure that secure boot is either already enabled or is in setup mode with `sbctl` keys already enrolled. The hook will simply enroll the config and sign the resulting Limine EFI binary.
 
@@ -115,7 +116,7 @@ LIMINE_EFI_SRC="/usr/share/limine/BOOTX64.EFI" # (input)
 
 `genlimineconf` ships with a custom [snapper plugin](http://snapper.io/manpages/snapper.html#plugins) (`/usr/lib/snapper/plugins/70-genlimineconf-snapper-plugin`) that creates Limine entries after every snapshot is created/modified/deleted. There is no need to enable it manually, if `snapper` is installed and a config exists for `/` subvolume, entries will be updated in a `Snapshots` directory in Limine config automatically. The entries themselves are created from the template `/etc/genlimineconf/templates/snapshot-entry.in` which can be configured, if needed.
 
-> Note: `genlimineconf` does not handle snapshot management itself such as automatic snapshots. Snapper configuration iteself is left up to the user.
+> Note: `genlimineconf` does not handle snapshot management itself (such as automatic snapshots). Snapper configuration is left up to the user.
 
 ## Commands
 
