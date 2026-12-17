@@ -4,6 +4,23 @@ Bash-based [Limine](https://github.com/limine-bootloader/limine) configuration m
 
 > Inspired by [Zesko/limine-entry-tool](https://gitlab.com/Zesko/limine-entry-tool); written in bash because I ~~can't compile~~ don't like Java
 
+## Contents
+
+- [Dependencies](#dependencies)
+- [Installation](#installation)
+  - [Using XBPS](#using-xbps)
+  - [From source](#from-source)
+  - [Via `xbps-src`](#via-xbps-src)
+- [Usage](#usage)
+  - [Basic usage](#basic-usage)
+  - [Secure boot](#secure-boot)
+  - [Snapper integration](#snapper-integration)
+- [Commands](#commands)
+- [Building](#building)
+  - [Dependencies](#dependencies-1)
+  - [Make targets](#make-targets)
+- [Testing](#testing)
+
 ## Dependencies
 
 ```bash
