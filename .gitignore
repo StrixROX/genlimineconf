@@ -1,2 +1,6 @@
 dist
+build
+build-release
 
+config.mk
+.env
