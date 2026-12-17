@@ -44,30 +44,34 @@ CMD_OUT := $(patsubst src/cmd/%,dist$(CMD_DIR)/%,$(CMD_SRC))
 TEMPLATE_SRC := $(wildcard static/template/*.in)
 TEMPLATE_OUT := $(patsubst static/template/%,dist$(TEMPLATE_DIR)/%,$(TEMPLATE_SRC))
 
+ENTRIES_OUT := dist$(ENTRIES_DIR)
+
 HOOK_INSTALL_OUT := dist$(KERNELHOOK_DIR_INSTALL)/70-genlimineconf
 HOOK_REMOVE_OUT  := dist$(KERNELHOOK_DIR_REMOVE)/70-genlimineconf
-HOOK_REMOVE_SNAPCLEAN_OUT := dist$(KERNELHOOK_DIR_REMOVE)/70-genlimineconf-snapper-plugin
-SNAPPER_PLUGIN_OUT := dist$(SNAPPER_PLUGIN_DIR)/70-genlimineconf-snapper-plugin
-GLC_SB_HOOK_OUT := dist$(POST_HOOKS_DIR)/70-secure-boot
 
 PRE_HOOKS_OUT := dist$(PRE_HOOKS_DIR)
 POST_HOOKS_OUT := dist$(POST_HOOKS_DIR)
-ENTRIES_OUT := dist$(ENTRIES_DIR)
-MAIN_OUT    := dist$(BIN_DIR)/genlimineconf
 CONF_OUT    := dist$(CONF_DIR)/global-options.conf
 SB_CONF_OUT    := dist$(CONF_DIR)/secure-boot-options
+
+MAIN_OUT    := dist$(BIN_DIR)/genlimineconf
 
 # Copy of default templates and hooks
 SHARE_TEMPLATE_OUT            := $(patsubst static/template/%,dist$(SHARE_DIR)/templates/%,$(TEMPLATE_SRC))
 SHARE_HOOK_INSTALL_OUT        := dist$(SHARE_DIR)/hooks/kernel/post-install/70-genlimineconf
 SHARE_HOOK_REMOVE_OUT         := dist$(SHARE_DIR)/hooks/kernel/post-remove/70-genlimineconf
 SHARE_HOOK_REMOVE_SNAPCLEAN_OUT := dist$(SHARE_DIR)/hooks/kernel/post-remove/70-genlimineconf-snapper-plugin
-SHARE_GLC_SB_HOOK_OUT         := dist$(SHARE_DIR)/hooks/post-update/70-secure-boot
+SHARE_GLC_SB_HOOK_OUT         := dist$(SHARE_DIR)/hooks/genlimineconf/post-update/70-secure-boot
+SHARE_SNAPPER_PLUGIN_OUT      := dist$(SHARE_DIR)/plugins/70-genlimineconf-snapper-plugin
 SHARE_XBPS_WRAPPER_OUT        := dist$(SHARE_DIR)/xbps-install-wrapper
 
 .PHONY: all clean install uninstall
 
-all: $(MAIN_OUT) $(LIB_OUT) $(CLI_OUT) $(CMD_OUT) $(CONF_OUT) $(ENTRIES_OUT) $(TEMPLATE_OUT) $(HOOK_INSTALL_OUT) $(HOOK_REMOVE_OUT) $(SNAPPER_PLUGIN_OUT) $(HOOK_REMOVE_SNAPCLEAN_OUT) $(PRE_HOOKS_OUT) $(POST_HOOKS_OUT) $(GLC_SB_HOOK_OUT) $(SHARE_TEMPLATE_OUT) $(SHARE_HOOK_INSTALL_OUT) $(SHARE_HOOK_REMOVE_OUT) $(SHARE_HOOK_REMOVE_SNAPCLEAN_OUT) $(SHARE_GLC_SB_HOOK_OUT) $(SHARE_XBPS_WRAPPER_OUT) $(SB_CONF_OUT)
+all: $(MAIN_OUT) \
+	$(LIB_OUT) $(CLI_OUT) $(CMD_OUT) $(ENTRIES_OUT) \
+	$(HOOK_INSTALL_OUT) $(HOOK_REMOVE_OUT) \
+	$(CONF_OUT) $(SB_CONF_OUT) $(TEMPLATE_OUT) $(PRE_HOOKS_OUT) $(POST_HOOKS_OUT) \
+	$(SHARE_TEMPLATE_OUT) $(SHARE_HOOK_INSTALL_OUT) $(SHARE_HOOK_REMOVE_OUT) $(SHARE_HOOK_REMOVE_SNAPCLEAN_OUT) $(SHARE_GLC_SB_HOOK_OUT) $(SHARE_SNAPPER_PLUGIN_OUT) $(SHARE_XBPS_WRAPPER_OUT)
 
 $(MAIN_OUT): src/main.sh
 	@mkdir -p $(dir $@)
@@ -113,21 +117,6 @@ $(HOOK_REMOVE_OUT): src/hook/xbps/kernel/post_remove.sh
 	$(SUBST) $< > $@
 	chmod 755 $@
 
-$(HOOK_REMOVE_SNAPCLEAN_OUT): src/hook/xbps/kernel/post_remove_snapshot_cleanup.sh
-	@mkdir -p $(dir $@)
-	$(SUBST) $< > $@
-	chmod 755 $@
-
-$(SNAPPER_PLUGIN_OUT): src/plugin/snapper/snapper_plugin.sh
-	@mkdir -p $(dir $@)
-	$(SUBST) $< > $@
-	chmod 755 $@
-
-$(GLC_SB_HOOK_OUT): src/hook/genlimineconf/post_update_sbctl.sh
-	@mkdir -p $(dir $@)
-	$(SUBST) $< > $@
-	chmod 755 $@
-
 $(CONF_OUT): static/global-options.conf.default
 	@mkdir -p $(dir $@)
 	$(SUBST) $< > $@
@@ -163,6 +152,11 @@ $(SHARE_GLC_SB_HOOK_OUT): src/hook/genlimineconf/post_update_sbctl.sh
 	$(SUBST) $< > $@
 	chmod 755 $@
 
+$(SHARE_SNAPPER_PLUGIN_OUT): src/plugin/snapper/snapper_plugin.sh
+	@mkdir -p $(dir $@)
+	$(SUBST) $< > $@
+	chmod 755 $@
+
 $(SHARE_XBPS_WRAPPER_OUT): src/hook/xbps/post_install.sh
 	@mkdir -p $(dir $@)
 	$(SUBST) $< > $@
@@ -172,15 +166,33 @@ clean:
 	rm -rf dist
 
 install: all
-	@mkdir -p "$(DESTDIR)/"
-	@for p in dist/*; do \
-		[ -e "$$p" ] || continue; \
-		base=$$(basename "$$p"); \
-		if [ "$$p" = "dist$(CONF_DIR)" ] && [ -d "$(DESTDIR)$(CONF_DIR)" ] && [ -n "$$(ls -A "$(DESTDIR)$(CONF_DIR)" 2>/dev/null)" ]; then \
-			continue; \
-		fi; \
-		cp -r "$$p/." "$(DESTDIR)/$$base/" 2>/dev/null || cp -r "$$p" "$(DESTDIR)/"; \
-	done
+	@mkdir -p "$(DESTDIR)"
+	@if [ -d "dist" ]; then \
+		conf_dir="$${CONF_DIR%/}"; \
+		copy_missing() { \
+			src_dir="$$1"; \
+			dst_dir="$$2"; \
+			mkdir -p "$$dst_dir"; \
+			for item in "$$src_dir"/* "$$src_dir"/.[!.]* "$$src_dir"/..?*; do \
+				[ -e "$$item" ] || continue; \
+				name=$$(basename "$$item"); \
+				target="$$dst_dir/$$name"; \
+				if [ -d "$$item" ]; then \
+					copy_missing "$$item" "$$target"; \
+				elif [ ! -e "$$target" ]; then \
+					cp -R "$$item" "$$target"; \
+				fi; \
+			done; \
+		}; \
+		for p in dist/* dist/.[!.]* dist/..?*; do \
+			[ -e "$$p" ] || continue; \
+			if [ "$$p" = "dist$$conf_dir" ]; then \
+				copy_missing "$$p" "$(DESTDIR)$$conf_dir"; \
+			else \
+				cp -R "$$p" "$(DESTDIR)/"; \
+			fi; \
+		done; \
+	fi
 
 uninstall:
 	rm -fv "$(DESTDIR)$(BIN_DIR)/genlimineconf"
@@ -189,8 +201,4 @@ uninstall:
 	rm -rfv "$(DESTDIR)$(LIB_DIR)"
 	rm -fv "$(DESTDIR)$(KERNELHOOK_DIR_INSTALL)/70-genlimineconf"
 	rm -fv "$(DESTDIR)$(KERNELHOOK_DIR_REMOVE)/70-genlimineconf"
-	rm -fv "$(DESTDIR)$(KERNELHOOK_DIR_REMOVE)/70-genlimineconf-snapper-plugin"
-	rm -fv "$(DESTDIR)$(SNAPPER_PLUGIN_DIR)/70-genlimineconf-snapper-plugin"
-	rmdir -v --ignore-fail-on-non-empty "$(DESTDIR)$(PRE_HOOKS_DIR)"
-	rmdir -v --ignore-fail-on-non-empty "$(DESTDIR)$(POST_HOOKS_DIR)"
 	rm -rfv "$(DESTDIR)$(SHARE_DIR)"

@@ -3,6 +3,12 @@
 # Set all variables to enable the hook:
 # `/etc/genlimineconf/hooks/post-update/70-genlimineconf-secure-boot`;
 # leave empty to skip.
+#
+# Example values:
+# LIMINE_EFI_BINARY="/boot/EFI/BOOT/BOOTX64.EFI"
+# LIMINE_CONF_PATH="/boot/EFI/BOOT/limine.conf"
+#
+# LIMINE_EFI_SRC="/usr/share/limine/BOOTX64.EFI"
 
 export LIMINE_EFI_BINARY="" # (output)
 export LIMINE_CONF_PATH=""  # (config file)
@@ -10,8 +16,6 @@ export LIMINE_CONF_PATH=""  # (config file)
 # Note: we can't re-sign the EFI binary after enrolling limine.conf
 # hash as it causes an "incorrect digest" error. So, a fresh Limine
 # EFI binary is needed each time to enroll the new config and sign.
-# This should be located at LIMINE_EFI_SRC. The value has been set
-# already for x86_64 architecture, if yours differs, ensure you update
-# LIMINE_EFI_SRC accordingly.
+# This should be located at LIMINE_EFI_SRC.
 
 export LIMINE_EFI_SRC=""    # (input)
