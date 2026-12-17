@@ -55,6 +55,7 @@ POST_HOOKS_OUT := dist$(POST_HOOKS_DIR)
 ENTRIES_OUT := dist$(ENTRIES_DIR)
 MAIN_OUT    := dist$(BIN_DIR)/genlimineconf
 CONF_OUT    := dist$(CONF_DIR)/global-options.conf
+SB_CONF_OUT    := dist$(CONF_DIR)/secure-boot-options
 
 # Copy of default templates and hooks
 SHARE_TEMPLATE_OUT            := $(patsubst static/template/%,dist$(SHARE_DIR)/templates/%,$(TEMPLATE_SRC))
@@ -66,7 +67,7 @@ SHARE_XBPS_WRAPPER_OUT        := dist$(SHARE_DIR)/xbps-install-wrapper
 
 .PHONY: all clean install uninstall
 
-all: $(MAIN_OUT) $(LIB_OUT) $(CLI_OUT) $(CMD_OUT) $(CONF_OUT) $(ENTRIES_OUT) $(TEMPLATE_OUT) $(HOOK_INSTALL_OUT) $(HOOK_REMOVE_OUT) $(SNAPPER_PLUGIN_OUT) $(HOOK_REMOVE_SNAPCLEAN_OUT) $(PRE_HOOKS_OUT) $(POST_HOOKS_OUT) $(GLC_SB_HOOK_OUT) $(SHARE_TEMPLATE_OUT) $(SHARE_HOOK_INSTALL_OUT) $(SHARE_HOOK_REMOVE_OUT) $(SHARE_HOOK_REMOVE_SNAPCLEAN_OUT) $(SHARE_GLC_SB_HOOK_OUT) $(SHARE_XBPS_WRAPPER_OUT)
+all: $(MAIN_OUT) $(LIB_OUT) $(CLI_OUT) $(CMD_OUT) $(CONF_OUT) $(ENTRIES_OUT) $(TEMPLATE_OUT) $(HOOK_INSTALL_OUT) $(HOOK_REMOVE_OUT) $(SNAPPER_PLUGIN_OUT) $(HOOK_REMOVE_SNAPCLEAN_OUT) $(PRE_HOOKS_OUT) $(POST_HOOKS_OUT) $(GLC_SB_HOOK_OUT) $(SHARE_TEMPLATE_OUT) $(SHARE_HOOK_INSTALL_OUT) $(SHARE_HOOK_REMOVE_OUT) $(SHARE_HOOK_REMOVE_SNAPCLEAN_OUT) $(SHARE_GLC_SB_HOOK_OUT) $(SHARE_XBPS_WRAPPER_OUT) $(SB_CONF_OUT)
 
 $(MAIN_OUT): src/main.sh
 	@mkdir -p $(dir $@)
@@ -128,6 +129,11 @@ $(GLC_SB_HOOK_OUT): src/hook/genlimineconf/post_update_sbctl.sh
 	chmod 755 $@
 
 $(CONF_OUT): static/global-options.conf.default
+	@mkdir -p $(dir $@)
+	$(SUBST) $< > $@
+	chmod 644 $@
+
+$(SB_CONF_OUT): static/secure-boot-options.default
 	@mkdir -p $(dir $@)
 	$(SUBST) $< > $@
 	chmod 644 $@

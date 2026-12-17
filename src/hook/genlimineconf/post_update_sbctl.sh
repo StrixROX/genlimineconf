@@ -4,9 +4,11 @@ set -euo pipefail
 # Note: This hook uses sbctl to check Secure Boot status and sign
 # the Limine EFI binary.
 
-# Set both paths to run the hook; leave empty to skip.
-LIMINE_EFI_BINARY="" # (output)
-LIMINE_CONF_PATH=""
+source "@CONF_DIR@/secure-boot-options"
+
+# Set all variables to run the hook; leave empty to skip.
+LIMINE_EFI_BINARY="${LIMINE_EFI_BINARY:-}" # (output)
+LIMINE_CONF_PATH="${LIMINE_CONF_PATH:-}"
 
 # Note: we can't re-sign the EFI binary after enrolling limine.conf
 # hash as it causes an "incorrect digest" error. So, a fresh Limine
@@ -15,7 +17,7 @@ LIMINE_CONF_PATH=""
 # already for x86_64 architecture, if yours differs, ensure you update
 # LIMINE_EFI_SRC accordingly.
 
-LIMINE_EFI_SRC="/usr/share/limine/BOOTX64.EFI" # (input)
+LIMINE_EFI_SRC="${LIMINE_EFI_SRC:-}" # (input)
 
 # Note: when using protocol `linux` with Limine, Limine uses the
 # BLAKE2b checksum in limine.conf file to validate the kernel and
