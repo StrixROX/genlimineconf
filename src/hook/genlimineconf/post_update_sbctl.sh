@@ -4,7 +4,12 @@ set -euo pipefail
 # Note: This hook uses sbctl to check Secure Boot status and sign
 # the Limine EFI binary.
 
-[[ -r "@CONF_DIR@/secure-boot-options" ]] && source "@CONF_DIR@/secure-boot-options" || true
+[[ -r "@CONF_DIR@/secure-boot-options" ]] || {
+  printf 'Secure boot hook config file not found: @CONF_DIR@/secure-boot-options. Skipping\n'
+  exit 0
+}
+
+source "@CONF_DIR@/secure-boot-options"
 
 # Set all variables to run the hook; leave empty to skip.
 LIMINE_EFI_BINARY="${LIMINE_EFI_BINARY:-}" # (output)
@@ -27,7 +32,7 @@ LIMINE_EFI_SRC="${LIMINE_EFI_SRC:-}" # (input)
 # Limine EFI binary.
 
 [[ -z "$LIMINE_EFI_BINARY" || -z "$LIMINE_CONF_PATH" || -z "$LIMINE_EFI_SRC" ]] && {
-  printf 'Skipping\n'
+  printf 'Secure boot hook config variables not defined. Skipping\n'
   exit 0
 }
 

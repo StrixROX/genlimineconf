@@ -116,11 +116,11 @@ Similarly, global limine options (wallpaper, font etc.) are read from `/etc/genl
 
 ### Secure boot
 
-`genlimineconf` supports user-defined `pre-update` and `post-update` hooks which are run before and after every write to the `limine.conf`, respectively. It ships with a secure boot `post-update` hook (`/etc/genlimineconf/hooks/post-update/70-secure-boot`) that can automatically enroll the Limine config hash into the Limine EFI binary, and sign it using `sbctl sign -s`.
+`genlimineconf` supports user-defined `pre-update` and `post-update` hooks which are run before and after every write to the `limine.conf`, respectively. It ships with a secure boot `post-update` hook (`/usr/share/genlimineconf/hooks/post-update/70-secure-boot`) that can automatically enroll the Limine config hash into the Limine EFI binary, and sign it using `sbctl sign -s`.
 
 > Note: before enabling the secure boot hook, ensure that secure boot is either already enabled or is in setup mode with `sbctl` keys already enrolled. The hook will simply enroll the config and sign the resulting Limine EFI binary.
 
-To enable it, fill in the `LIMINE_EFI_BINARY`, `LIMINE_CONF_PATH` and `LIMINE_EFI_SRC` variables defined in `/etc/genlimineconf/hooks/post-update/70-secure-boot`. Example:
+1. To enable it, first fill in the `LIMINE_EFI_BINARY`, `LIMINE_CONF_PATH` and `LIMINE_EFI_SRC` variables defined in `/etc/genlimineconf/secure-boot-options`. Example:
 ```bash
 LIMINE_EFI_BINARY="/boot/EFI/BOOT/BOOTX64.EFI" # (output)
 LIMINE_CONF_PATH="/boot/EFI/BOOT/limine.conf"
@@ -128,11 +128,41 @@ LIMINE_CONF_PATH="/boot/EFI/BOOT/limine.conf"
 LIMINE_EFI_SRC="/usr/share/limine/BOOTX64.EFI" # (input)
 ```
 
+2. Then add the hook to your `post-update` hooks directory.
+```bash
+sudo mkdir -p /etc/genlimineconf/hooks/post-update
+
+sudo ln -sf /usr/share/genlimineconf/hooks/post-update/70-secure-boot \
+  /etc/genlimineconf/hooks/post-update/70-secure-boot
+
+# or if you want to be fancy
+sudo ln -sf {/usr/share,/etc}/genlimineconf/hooks/post-update/70-secure-boot
+```
+
 ### Snapper integration
 
-`genlimineconf` ships with a custom [snapper plugin](http://snapper.io/manpages/snapper.html#plugins) (`/usr/lib/snapper/plugins/70-genlimineconf-snapper-plugin`) that creates Limine entries after every snapshot is created/modified/deleted. There is no need to enable it manually, if `snapper` is installed and a config exists for `/` subvolume, entries will be updated in a `Snapshots` directory in Limine config automatically. The entries themselves are created from the template `/etc/genlimineconf/templates/snapshot-entry.in` which can be configured, if needed.
+`genlimineconf` ships with a custom [snapper plugin](http://snapper.io/manpages/snapper.html#plugins) (`/usr/share/genlimineconf/plugins/70-genlimineconf-snapper-plugin`) that creates Limine entries after every snapshot is created/modified/deleted.
 
-However, similar constraints apply to this as the kernel entry template: the new `snapshot-entry.in` will only be applied to the next snapshot entries; not the old ones. These constraints are mostly for safety so that any changes don't break previously working entries. In case you want to update the old entries, you will have to delete the old snapshot entries and create new entries for the same snapshots. Example:
+Moreover, another post-remove kernel hook (`/usr/share/genlimineconf/hooks/kernel/post-remove/70-genlimineconf-snapper-plugin`) is provided that can remove old snapshot entries from Limine config whose corresponding kernels are no longer installed.
+
+1. To enable snapper integration, make sure `snapper` is installed and a config exists for `/` subvolume, entries will be updated in a `Snapshots` directory in Limine config automatically.
+
+2. Then add the plugin to your snapper plugins directory.
+```bash
+sudo mkdir -p /usr/lib/snapper/plugins /etc/kernel.d/post-remove
+
+sudo ln -sf /usr/share/genlimineconf/plugins/70-genlimineconf-snapper-plugin \
+  /usr/lib/snapper/plugins/70-genlimineconf-snapper-plugin
+# or
+sudo ln -sf {/usr/share/genlimineconf,/usr/lib/snapper}/plugins/70-genlimineconf-snapper-plugin
+
+sudo ln -sf /usr/share/genlimineconf/hooks/kernel.d/post-remove/70-genlimineconf-snapper-plugin \
+  /etc/kernel.d/post-remove/70-genlimineconf-snapper-plugin
+# or
+sudo ln -sf {/usr/share/genlimineconf/hooks,/etc}/kernel.d/post-remove/70-genlimineconf-snapper-plugin
+```
+
+The snapshot entries themselves are created from the template `/etc/genlimineconf/templates/snapshot-entry.in` which can be configured, if needed. However, similar constraints apply to this as the kernel entry template: the new `snapshot-entry.in` will only be applied to the next snapshot entries; not the old ones. These constraints are mostly for safety so that any changes don't break previously working entries. In case you want to update the old entries, you will have to delete the old snapshot entries and create new entries for the same snapshots. Example:
 ```bash
 # Before proceeding, note the snapshot ID and the entry ID for the
 # entry as per your current Limine config
@@ -201,8 +231,8 @@ sed
 ```bash
 make            # alias for `make all`
 make all        # builds to dist/
-make install    # installs dist/ onto the system (DESTDIR supported); does not touch already present user-defined `.conf` files or previous state data
-make uninstall  # removes installed files, except the user-defined files or internal state data
+make install    # installs dist/ onto the system (DESTDIR supported); does not touch /etc/genlimineconf directory
+make uninstall  # removes installed files, except the /etc/genlimineconf directory or internal state data (/var/lib/genlimineconf/)
 make clean      # removes dist/
 ```
 
