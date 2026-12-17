@@ -1,2 +1,5 @@
 # Limine global options go here
 timeout: 5
+default_entry: 2
+remember_last_entry: yes
+mouse: no

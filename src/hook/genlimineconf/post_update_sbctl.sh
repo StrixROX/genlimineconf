@@ -2,16 +2,18 @@
 set -euo pipefail
 
 # Note: This hook uses sbctl to check Secure Boot status and sign
-# the Limine EFI binary,
+# the Limine EFI binary.
 
 # Set both paths to run the hook; leave empty to skip.
 LIMINE_EFI_BINARY="" # (output)
 LIMINE_CONF_PATH=""
 
-# Note: we can't re-sign the EFI binary after enrolling a new
-# limine.conf hash as it causes an "incorrect digest" error.
-# So a fresh Limine EFI binary is needed to enroll the new config
-# and signing. This should be located at LIMINE_EFI_SRC.
+# Note: we can't re-sign the EFI binary after enrolling limine.conf
+# hash as it causes an "incorrect digest" error. So, a fresh Limine
+# EFI binary is needed each time to enroll the new config and sign.
+# This should be located at LIMINE_EFI_SRC. The value has been set
+# already for x86_64 architecture, if yours differs, ensure you update
+# LIMINE_EFI_SRC accordingly.
 
 LIMINE_EFI_SRC="/usr/share/limine/BOOTX64.EFI" # (input)
 
@@ -46,7 +48,7 @@ sb_or_setup_active() {
 run_hook() {
   local cmd
   for cmd in sbctl limine b2sum; do
-    if ! command -v "$cmd" >/dev/null 2>&1; then
+    if ! command -v "$cmd" 1>/dev/null 2>&1; then
       printf 'Error: required command not found: %s\n' "$cmd" >&2
       return 1
     fi
