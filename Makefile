@@ -16,7 +16,6 @@ KERNELHOOK_DIR_REMOVE     ?= $(KERNELHOOK_DIR)/post-remove
 SNAPPER_PLUGIN_DIR        ?= /usr/lib/snapper/plugins
 
 LOCK_FILE                 ?= /run/lock/genlimineconf.lock
-DEFAULT_LIMINE_CONF_PATH  ?= /boot/limine.conf
 
 DESTDIR                   ?=
 
@@ -32,7 +31,6 @@ SUBST = sed -e 's|@BIN_DIR@|$(BIN_DIR)|g' \
             -e 's|@POST_HOOKS_DIR@|$(POST_HOOKS_DIR)|g' \
             -e 's|@TEMPLATE_DIR@|$(TEMPLATE_DIR)|g' \
             -e 's|@LOCK_FILE@|$(LOCK_FILE)|g' \
-            -e 's|@DEFAULT_LIMINE_CONF_PATH@|$(DEFAULT_LIMINE_CONF_PATH)|g'
 
 LIB_SRC := $(wildcard src/lib/*.sh)
 LIB_OUT := $(patsubst src/lib/%,dist$(LIB_DIR)/%,$(LIB_SRC))
@@ -183,7 +181,6 @@ uninstall:
 	rm -rfv "$(DESTDIR)$(CLI_DIR)"
 	rm -rfv "$(DESTDIR)$(CMD_DIR)"
 	rm -rfv "$(DESTDIR)$(LIB_DIR)"
-	rm -rfv "$(DESTDIR)$(ENTRIES_DIR)"
 	rm -fv "$(DESTDIR)$(KERNELHOOK_DIR_INSTALL)/70-genlimineconf"
 	rm -fv "$(DESTDIR)$(KERNELHOOK_DIR_REMOVE)/70-genlimineconf"
 	rm -fv "$(DESTDIR)$(KERNELHOOK_DIR_REMOVE)/70-genlimineconf-snapper-plugin"
