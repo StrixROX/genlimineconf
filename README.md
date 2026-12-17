@@ -89,10 +89,9 @@ touch -- /boot/EFI/BOOT/limine.conf
 sudo genlimineconf init
 ```
 
-4. You can modify the kernel entries by modifying their template at `/etc/genlimineconf/templates/kernel-entry.in`. Similarly, global limine options (wallpaper, font etc.) are read from `/etc/genlimineconf/global-options.conf` which can be modified as well. Some default options are already provided. To regenerate the Limine config, run:
-```bash
-sudo genlimineconf update
-```
+You can change how the kernel entries are created by modifying their template at `/etc/genlimineconf/templates/kernel-entry.in`. Note that this will only apply the new template to the new entries. To update the already created kernel entries, run `sudo genlimineconf init` again.
+
+Similarly, global limine options (wallpaper, font etc.) are read from `/etc/genlimineconf/global-options.conf` which can be modified as well. Some default options are already provided. These, however, are read afresh every time the config is generated. So, instead of `init` just regenerate the config: `sudo genlimineconf update`.
 
 `genlimineconf` also installs its `post-install` and `post-remove` [Kernel hooks](https://docs.voidlinux.org/config/kernel.html#kernel-hooks) that automatically update `limine.conf` after kernel updates triggered by `xbps-reconfigure`.
 
@@ -116,11 +115,20 @@ LIMINE_EFI_SRC="/usr/share/limine/BOOTX64.EFI" # (input)
 
 `genlimineconf` ships with a custom [snapper plugin](http://snapper.io/manpages/snapper.html#plugins) (`/usr/lib/snapper/plugins/70-genlimineconf-snapper-plugin`) that creates Limine entries after every snapshot is created/modified/deleted. There is no need to enable it manually, if `snapper` is installed and a config exists for `/` subvolume, entries will be updated in a `Snapshots` directory in Limine config automatically. The entries themselves are created from the template `/etc/genlimineconf/templates/snapshot-entry.in` which can be configured, if needed.
 
+However, similar constraints apply to this as the kernel entry template: the new `snapshot-entry.in` will only be applied to the next snapshot entries; not the old ones. These constraints are mostly for safety so that any changes don't break previously working entries. In case you want to update the old entries, you will have to delete the old snapshot entries and create new entries for the same snapshots. Example:
+```bash
+# Before proceeding, note the snapshot ID and the entry ID for the
+# entry as per your current Limine config
+
+sudo genlimineconf remove-entry -i <entry-id>
+sudo /usr/lib/snapper/plugins/70-genlimineconf-snapper-plugin "create-snapshot-post" "/" "" "<snapshot-id>"
+```
+
 > Note: `genlimineconf` does not handle snapshot management itself (such as automatic snapshots). Snapper configuration is left up to the user.
 
 ## Commands
 
-`genlimineconf` stores the Limine config directory structure internally and generates the config based on its internal state. It exposes various subcommands to view and modify its internal state. You can ignore this completely under normal usage, however, in case of issues or special requirements, these can be useful.
+`genlimineconf` stores the Limine config directory structure internally and generates the config based on its internal state. It exposes various subcommands to view and modify its internal state. You can ignore this completely under normal usage, however, in case of issues or special requirements (such as updating old snapshot entries with a new template), these can be useful.
 
 > Note: any changes to `limine.conf` itself are ignored and only the internal state is used for generating and updating the config.
 
@@ -150,7 +158,7 @@ SUBCOMMANDS:
   rename-entry      Rename an entry
   update-entry      Update locally assignable options for an entry
 
-  show-options      List global Limine options defined in /etc/genlimineconf/global_options.conf
+  show-options      List global Limine options defined in /etc/genlimineconf/global-options.conf
 ```
 
 ## Building
@@ -174,7 +182,8 @@ sed
 ### Make targets
 
 ```bash
-make            # builds to dist/
+make            # alias for `make all`
+make all        # builds to dist/
 make install    # installs dist/ onto the system (DESTDIR supported); does not touch already present user-defined `.conf` files or previous state data
 make uninstall  # removes installed files, except the user-defined files or internal state data
 make clean      # removes dist/
@@ -186,7 +195,7 @@ If you are testing the code, DO NOT test it on your active system.
 
 > Note: `src/**/*.sh` are build templates, not runnable scripts - they contain literal `@VARNAME@` placeholders substituted by `make`. Sourcing them directly from `src/` gives you variables whose value is the literal string `@VARNAME@`, not a real path.
 
-Run `make all` first, then source or test against the compiled output instead. I recommend creating a `.env` as shown below, and sourcing it before testing.
+Run `make` first, then source or test against the compiled output instead. I recommend creating a `.env` as shown below, and sourcing it before testing.
 
 ```bash
 export BIN_DIR=

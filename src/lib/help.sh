@@ -26,7 +26,7 @@ SUBCOMMANDS:
   rename-entry      Rename an entry
   update-entry      Update locally assignable options for an entry
 
-  show-options      List global Limine options defined in /etc/genlimineconf/global_options.conf
+  show-options      List global Limine options defined in /etc/genlimineconf/global-options.conf
 EOF
 }
 
@@ -238,7 +238,7 @@ usage_show_options() {
   cat <<'EOF'
 Usage: genlimineconf show-options [OPTIONS]
 
-List global Limine options defined in /etc/genlimineconf/global_options.conf
+List global Limine options defined in /etc/genlimineconf/global-options.conf
 
 OPTIONS:
   -h        Print this help message and exit
