@@ -1,7 +1,7 @@
 # Template file for 'genlimineconf'
 pkgname=genlimineconf
 version=@VERSION@
-revision=3
+revision=4
 build_style=gnu-makefile
 short_desc="Limine configuration manager for Void Linux"
 maintainer="StrixROX"
@@ -12,5 +12,5 @@ hostmakedepends="make sed"
 depends="bash coreutils findutils util-linux grep sed"
 distfiles="https://github.com/StrixROX/genlimineconf/archive/refs/tags/v${version}.tar.gz"
 checksum="@CHECKSUM@"
-conf_files="/etc/genlimineconf/*"
+conf_files="/etc/genlimineconf/global-options.conf /etc/genlimineconf/secure-boot-options /etc/genlimineconf/templates/*.in"
 make_dirs="/var/lib/genlimineconf/-1#root 0755 root root /etc/genlimineconf/hooks/post-update 0755 root root /etc/genlimineconf/hooks/pre-update 0755 root root"
