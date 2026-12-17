@@ -27,12 +27,6 @@ jobs:
           tar -czvf "$archive" -C dist .
           echo "name=$archive" >> "$GITHUB_OUTPUT"
 
-      - name: Compute checksum
-        id: checksum
-        run: |
-          sha256sum "${{ steps.archive.outputs.name }}" > "${{ steps.archive.outputs.name }}.sha256"
-          echo "value=$(cut -d' ' -f1 "${{ steps.archive.outputs.name }}.sha256")" >> "$GITHUB_OUTPUT"
-
       - name: Generate srcpkg template
         run: |
           version="${GITHUB_REF_NAME#v}"
@@ -49,11 +43,5 @@ jobs:
           name: ${{ github.ref_name }}
           files: |
             ${{ steps.archive.outputs.name }}
-            ${{ steps.archive.outputs.name }}.sha256
             dist/srcpkg_template
-          body: |
-            ## SHA256 (dist tarball)
-
-            ```
-            ${{ steps.checksum.outputs.value }}  ${{ steps.archive.outputs.name }}
-            ```
+          body_path: CHANGELOG.md
