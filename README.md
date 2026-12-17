@@ -134,9 +134,6 @@ sudo mkdir -p /etc/genlimineconf/hooks/post-update
 
 sudo ln -sf /usr/share/genlimineconf/hooks/post-update/70-secure-boot \
   /etc/genlimineconf/hooks/post-update/70-secure-boot
-
-# or if you want to be fancy
-sudo ln -sf {/usr/share,/etc}/genlimineconf/hooks/post-update/70-secure-boot
 ```
 
 ### Snapper integration
@@ -153,13 +150,9 @@ sudo mkdir -p /usr/lib/snapper/plugins /etc/kernel.d/post-remove
 
 sudo ln -sf /usr/share/genlimineconf/plugins/70-genlimineconf-snapper-plugin \
   /usr/lib/snapper/plugins/70-genlimineconf-snapper-plugin
-# or
-sudo ln -sf {/usr/share/genlimineconf,/usr/lib/snapper}/plugins/70-genlimineconf-snapper-plugin
 
 sudo ln -sf /usr/share/genlimineconf/hooks/kernel.d/post-remove/70-genlimineconf-snapper-plugin \
   /etc/kernel.d/post-remove/70-genlimineconf-snapper-plugin
-# or
-sudo ln -sf {/usr/share/genlimineconf/hooks,/etc}/kernel.d/post-remove/70-genlimineconf-snapper-plugin
 ```
 
 The snapshot entries themselves are created from the template `/etc/genlimineconf/templates/snapshot-entry.in` which can be configured, if needed. However, similar constraints apply to this as the kernel entry template: the new `snapshot-entry.in` will only be applied to the next snapshot entries; not the old ones. These constraints are mostly for safety so that any changes don't break previously working entries. In case you want to update the old entries, you will have to delete the old snapshot entries and create new entries for the same snapshots. Example:
