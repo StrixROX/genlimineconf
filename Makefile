@@ -58,9 +58,9 @@ MAIN_OUT    := dist$(BIN_DIR)/genlimineconf
 
 # Copy of default templates and hooks
 SHARE_TEMPLATE_OUT            := $(patsubst static/template/%,dist$(SHARE_DIR)/templates/%,$(TEMPLATE_SRC))
-SHARE_HOOK_INSTALL_OUT        := dist$(SHARE_DIR)/hooks/kernel.d/post-install/70-genlimineconf
-SHARE_HOOK_REMOVE_OUT         := dist$(SHARE_DIR)/hooks/kernel.d/post-remove/70-genlimineconf
-SHARE_HOOK_REMOVE_SNAPCLEAN_OUT := dist$(SHARE_DIR)/hooks/kernel.d/post-remove/70-genlimineconf-snapper-plugin
+SHARE_HOOK_INSTALL_OUT        := dist$(SHARE_DIR)/hooks/kernel/post-install/70-genlimineconf
+SHARE_HOOK_REMOVE_OUT         := dist$(SHARE_DIR)/hooks/kernel/post-remove/70-genlimineconf
+SHARE_HOOK_REMOVE_SNAPCLEAN_OUT := dist$(SHARE_DIR)/hooks/kernel/post-remove/70-genlimineconf-snapper-plugin
 SHARE_GLC_SB_HOOK_OUT         := dist$(SHARE_DIR)/hooks/genlimineconf/post-update/70-secure-boot
 SHARE_SNAPPER_PLUGIN_OUT      := dist$(SHARE_DIR)/plugins/70-genlimineconf-snapper-plugin
 SHARE_XBPS_WRAPPER_OUT        := dist$(SHARE_DIR)/xbps-install-wrapper
